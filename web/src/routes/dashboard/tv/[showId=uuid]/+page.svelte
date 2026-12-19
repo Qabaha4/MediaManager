@@ -1,14 +1,23 @@
 <script lang="ts">
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
-	import { goto } from '$app/navigation';
+	import PageHeader from '$lib/components/page-header.svelte';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { ImageOff } from 'lucide-svelte';
-	import { Ellipsis } from 'lucide-svelte';
+	import { Ellipsis, Languages, LoaderCircle } from 'lucide-svelte';
+	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Table from '$lib/components/ui/table/index.js';
 	import { getContext } from 'svelte';
 	import type { PublicShow, RichShowTorrent, UserRead } from '$lib/api/api';
-	import { getFullyQualifiedMediaName } from '$lib/utils';
+	import {
+		getFullyQualifiedMediaName,
+		getLocalizedEpisodeOverview,
+		getLocalizedEpisodeTitle,
+		getLocalizedMediaName,
+		getLocalizedMediaOverview,
+		getLocalizedMediaYear,
+		getLocalizedSeasonName,
+		getLocalizedSeasonOverview,
+		hasLocalizedShowMetadata
+	} from '$lib/utils';
 	import DownloadSelectedSeasonsDialog from '$lib/components/download-dialogs/download-selected-seasons-dialog.svelte';
 	import DownloadSelectedEpisodesDialog from '$lib/components/download-dialogs/download-selected-episodes-dialog.svelte';
 	import DownloadCustomDialog from '$lib/components/download-dialogs/download-custom-dialog.svelte';
@@ -26,10 +35,51 @@
 	import client from '$lib/api';
 	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { getLocale, t } from '$lib/i18n.svelte';
 
 	let show: PublicShow = $derived(page.data.showData);
 	let torrents: RichShowTorrent = $derived(page.data.torrentsData);
 	let user: () => UserRead = getContext('user');
+
+	let loadingMetadata = $state(false);
+	let currentLocale = $derived(getLocale());
+	let displayName = $derived(getLocalizedMediaName(show, currentLocale));
+	let displayOverview = $derived(getLocalizedMediaOverview(show, currentLocale));
+	let displayYear = $derived(getLocalizedMediaYear(show, currentLocale));
+	let languageName = $derived(
+		currentLocale === 'ar' ? t('nav.languageArabic') : t('nav.languageEnglish')
+	);
+	let canLoadMetadata = $derived(
+		show.metadata_provider === 'tmdb' && !hasLocalizedShowMetadata(show, currentLocale)
+	);
+
+	async function loadMetadataInCurrentLanguage() {
+		if (loadingMetadata) return;
+		const language = currentLocale;
+		const targetLanguageName = languageName;
+		loadingMetadata = true;
+		try {
+			const { data, error } = await client.POST('/api/v1/tv/shows/{show_id}/metadata', {
+				params: {
+					path: { show_id: show.id },
+					query: {
+						language,
+						metadata_provider: show.metadata_provider as 'tmdb' | 'tvdb'
+					}
+				}
+			});
+			if (error || !data) {
+				toast.error(t('details.metadataUpdateFailed', { language: targetLanguageName }));
+				return;
+			}
+			toast.success(t('details.metadataUpdated', { language: targetLanguageName }));
+			await invalidateAll();
+		} catch {
+			toast.error(t('details.metadataUpdateFailed', { language: targetLanguageName }));
+		} finally {
+			loadingMetadata = false;
+		}
+	}
 
 	let expandedSeasons = $state<Set<string>>(new Set());
 
@@ -59,7 +109,7 @@
 
 	let downloadButtonLabel = $derived(
 		selectedSeasonNumbers.length === 0
-			? 'Download Seasons'
+			? t('details.downloadSeasons')
 			: `Download Season(s) ${selectedSeasonNumbers
 					.slice()
 					.sort((a, b) => a - b)
@@ -91,7 +141,7 @@
 
 	let episodeDownloadLabel = $derived(
 		selectedEpisodeNumbers.length === 0
-			? 'Download Episodes'
+			? t('details.downloadEpisodes')
 			: `Download Episode(s) ${selectedEpisodeNumbers
 					.map(
 						(e) =>
@@ -120,10 +170,10 @@
 		);
 		if (!response.ok) {
 			const errorText = await response.text();
-			toast.error('Failed to toggle continuous download: ' + errorText);
+			toast.error(t('details.continuousToggleFailed', { error: errorText }));
 		} else {
 			continuousDownloadEnabled = !continuousDownloadEnabled;
-			toast.success('Continuous download toggled successfully.');
+			toast.success(t('details.continuousToggled'));
 		}
 	}
 </script>
@@ -138,223 +188,239 @@
 	/>
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2">
-	<div class="flex items-center gap-2 px-4">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator class="mr-2 h-4" orientation="vertical" />
-		<Breadcrumb.Root>
-			<Breadcrumb.List>
-				<Breadcrumb.Item class="hidden md:block">
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>MediaManager</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>Home</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard/tv', {})}>Shows</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Page>{getFullyQualifiedMediaName(show)}</Breadcrumb.Page>
-				</Breadcrumb.Item>
-			</Breadcrumb.List>
-		</Breadcrumb.Root>
-	</div>
-</header>
-<h1 class="scroll-m-20 text-center text-4xl font-extrabold tracking-tight lg:text-5xl">
-	{getFullyQualifiedMediaName(show)}
-</h1>
-<main class="mx-auto flex w-full flex-1 flex-col gap-4 p-4 md:max-w-[80em]">
-	<div class="flex flex-col gap-4 md:flex-row md:items-stretch">
-		<div class="w-full overflow-hidden rounded-xl bg-muted/50 md:w-1/3 md:max-w-sm">
-			{#if show.id}
-				<MediaPicture media={show} />
-			{:else}
-				<div
-					class="flex aspect-9/16 h-auto w-full items-center justify-center rounded-lg bg-gray-200 text-gray-500"
-				>
-					<ImageOff size={48} />
+<PageHeader
+	crumbs={[
+		{ label: t('nav.home'), href: resolve('/dashboard', {}) },
+		{ label: t('nav.tvShows'), href: resolve('/dashboard/tv', {}) },
+		{ label: getFullyQualifiedMediaName(show) }
+	]}
+/>
+<main class="page-shell">
+	<div class="detail-hero-wrap">
+		<section class="hero-panel detail-hero">
+			<div class="detail-hero-poster">
+				{#if show.id}
+					<MediaPicture media={show} />
+				{:else}
+					<div
+						class="flex aspect-[2/3] w-full items-center justify-center bg-muted text-muted-foreground"
+					>
+						<ImageOff size={48} />
+					</div>
+				{/if}
+			</div>
+
+			<div class="detail-hero-content space-y-4">
+				<div class="flex flex-wrap items-center gap-2">
+					<span
+						class="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
+						>{t('details.tvShowBadge')}</span
+					>
+					<span class="meta text-sm">
+						{#if displayYear}<span>{displayYear}</span>{/if}
+						<span>{show.ended ? t('details.ended') : t('details.ongoing')}</span>
+						<span
+							>{t('details.defaultLibrary', { library: show.library || t('common.default') })}</span
+						>
+						<span
+							>{show.seasons.length}
+							{show.seasons.length === 1 ? t('details.seasonOne') : t('details.seasonMany')}</span
+						>
+						<span class="capitalize">{show.metadata_provider}</span>
+					</span>
 				</div>
-			{/if}
-		</div>
-		<div class="h-full w-full flex-auto rounded-xl md:w-1/4">
-			<Card.Root class="h-full w-full">
-				<Card.Header>
-					<Card.Title>Overview</Card.Title>
-				</Card.Header>
-				<Card.Content>
-					<p class="text-justify text-sm leading-6 hyphens-auto text-muted-foreground">
-						{show.overview}
+				<h1 class="page-title">{displayName}</h1>
+				{#if displayOverview}
+					<p class="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+						{displayOverview}
 					</p>
-				</Card.Content>
-			</Card.Root>
-		</div>
-		<div
-			class="flex h-full w-full flex-auto flex-col items-center justify-start gap-4 rounded-xl md:w-1/3 md:max-w-[40em]"
-		>
-			{#if user().is_superuser}
-				<Card.Root class="w-full  flex-1">
-					<Card.Header>
-						<Card.Title>Administrator Controls</Card.Title>
-					</Card.Header>
-					<Card.Content class="flex flex-col items-center gap-4">
-						{#if !show.ended}
-							<div class="flex items-center gap-3">
-								<Switch
-									bind:checked={() => continuousDownloadEnabled, toggle_continuous_download}
-									id="continuous-download-checkbox"
-								/>
-								<Label for="continuous-download-checkbox">
-									Enable automatic download of future seasons
-								</Label>
-							</div>
-						{/if}
+				{/if}
+
+				{#if canLoadMetadata}
+					<div class="detail-hero-actions">
+						<Button
+							variant="outline"
+							size="sm"
+							class="rounded-full"
+							onclick={loadMetadataInCurrentLanguage}
+							disabled={loadingMetadata}
+						>
+							{#if loadingMetadata}
+								<LoaderCircle class="animate-spin" />
+								{t('details.loadingMetadata')}
+							{:else}
+								<Languages />
+								{t('details.loadMetadataIn', { language: languageName })}
+							{/if}
+						</Button>
+					</div>
+				{/if}
+			</div>
+		</section>
+	</div>
+
+	{#if user().is_superuser}
+		<div class="detail-actions">
+			<Card.Root class="bg-surface-2/40 shadow-none">
+				<Card.Header class="pb-3">
+					<Card.Title class="text-base">{t('details.adminControls')}</Card.Title>
+					<Card.Description>{t('details.adminShowDesc')}</Card.Description>
+				</Card.Header>
+				<Card.Content class="flex flex-col items-start gap-4">
+					{#if !show.ended}
+						<div class="flex items-center gap-3">
+							<Switch
+								bind:checked={() => continuousDownloadEnabled, toggle_continuous_download}
+								id="continuous-download-checkbox"
+							/>
+							<Label for="continuous-download-checkbox" class="font-normal">
+								{t('details.enableAutoDownload')}
+							</Label>
+						</div>
+					{/if}
+					<div class="flex flex-wrap items-center gap-3">
 						<LibraryCombobox media={show} mediaType="tv" />
 						<DeleteMediaDialog isShow={true} media={show} />
-					</Card.Content>
-				</Card.Root>
-			{/if}
-			<Card.Root class="w-full  flex-1">
-				<Card.Header>
-					<Card.Title>Download Options</Card.Title>
+					</div>
+				</Card.Content>
+			</Card.Root>
+
+			<Card.Root class="bg-surface-2/40 shadow-none">
+				<Card.Header class="pb-3">
+					<Card.Title class="text-base">{t('details.downloadOptions')}</Card.Title>
+					<Card.Description>{t('details.downloadShowDesc')}</Card.Description>
 				</Card.Header>
-				<Card.Content class="flex flex-col items-center gap-4">
-					{#if user().is_superuser}
-						{#if selectedSeasonNumbers.length > 0}
-							<DownloadSelectedSeasonsDialog
-								{show}
-								{selectedSeasonNumbers}
-								triggerText={downloadButtonLabel}
-							/>
-						{/if}
-						{#if selectedEpisodeNumbers.length > 0}
-							<DownloadSelectedEpisodesDialog
-								{show}
-								{selectedEpisodeNumbers}
-								triggerText={episodeDownloadLabel}
-							/>
-						{/if}
-						{#if selectedSeasonNumbers.length === 0 && selectedEpisodeNumbers.length === 0}
-							<DownloadCustomDialog {show} />
-						{/if}
+				<Card.Content class="flex flex-col items-start gap-4">
+					{#if selectedSeasonNumbers.length > 0}
+						<DownloadSelectedSeasonsDialog
+							{show}
+							{selectedSeasonNumbers}
+							triggerText={downloadButtonLabel}
+						/>
+					{/if}
+					{#if selectedEpisodeNumbers.length > 0}
+						<DownloadSelectedEpisodesDialog
+							{show}
+							{selectedEpisodeNumbers}
+							triggerText={episodeDownloadLabel}
+						/>
+					{/if}
+					{#if selectedSeasonNumbers.length === 0 && selectedEpisodeNumbers.length === 0}
+						<DownloadCustomDialog {show} />
 					{/if}
 				</Card.Content>
 			</Card.Root>
 		</div>
-	</div>
-	<div class="flex-1 rounded-xl">
-		<Card.Root class="w-full">
-			<Card.Header>
-				<Card.Title>Season Details</Card.Title>
-				<Card.Description>
-					A list of all seasons for {getFullyQualifiedMediaName(show)}.
-				</Card.Description>
-			</Card.Header>
-			<Card.Content class="w-full overflow-x-auto">
-				<Table.Root class="w-full table-fixed">
-					<Table.Caption>A list of all seasons.</Table.Caption>
-					<Table.Header>
-						<Table.Row>
-							<Table.Head class="w-[40px]"></Table.Head>
-							<Table.Head class="w-[80px]">Number</Table.Head>
-							<Table.Head class="w-[100px]">Exists on file</Table.Head>
-							<Table.Head class="w-[240px]">Title</Table.Head>
-							<Table.Head>Overview</Table.Head>
-							<Table.Head class="w-[64px] text-center">Details</Table.Head>
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#if show.seasons.length > 0}
-							{#each show.seasons as season (season.id)}
-								<Table.Row
-									class={`group cursor-pointer transition-colors hover:bg-muted/60 ${
-										expandedSeasons.has(season.id) ? 'bg-muted/50' : 'bg-muted/10'
-									}`}
-									onclick={() => toggleSeason(season.id)}
+	{/if}
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>{t('details.seasonDetails')}</Card.Title>
+			<Card.Description>
+				{t('details.seasonDetailsDesc', { name: getFullyQualifiedMediaName(show) })}
+			</Card.Description>
+		</Card.Header>
+		<Card.Content class="w-full overflow-x-auto">
+			<Table.Root class="w-full table-fixed">
+				<Table.Caption>{t('details.seasonDetailsCaption')}</Table.Caption>
+				<Table.Header>
+					<Table.Row>
+						<Table.Head class="w-[40px]"></Table.Head>
+						<Table.Head class="w-[80px]">{t('details.number')}</Table.Head>
+						<Table.Head class="w-[100px]">{t('details.existsOnFile')}</Table.Head>
+						<Table.Head class="w-[240px]">{t('details.title')}</Table.Head>
+						<Table.Head>{t('common.overview')}</Table.Head>
+						<Table.Head class="w-[64px] text-center">{t('details.details')}</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{#if show.seasons.length > 0}
+						{#each show.seasons as season (season.id)}
+							<Table.Row
+								class="group cursor-pointer transition-colors hover:bg-muted/60"
+								onclick={() => toggleSeason(season.id)}
+							>
+								<Table.Cell class="w-[40px]">
+									<Checkbox
+										checked={selectedSeasons.has(season.id)}
+										onCheckedChange={() => toggleSeasonSelection(season.id)}
+										onclick={(e) => e.stopPropagation()}
+									/>
+								</Table.Cell>
+								<Table.Cell class="min-w-[10px] font-medium">
+									S{String(season.number).padStart(2, '0')}
+								</Table.Cell>
+								<Table.Cell class="min-w-[10px] font-medium">
+									<CheckmarkX state={season.downloaded} />
+								</Table.Cell>
+								<Table.Cell class="min-w-[50px]"
+									>{getLocalizedSeasonName(season, currentLocale)}</Table.Cell
 								>
-									<Table.Cell class="w-[40px]">
-										<Checkbox
-											checked={selectedSeasons.has(season.id)}
-											onCheckedChange={() => toggleSeasonSelection(season.id)}
-											onclick={(e) => e.stopPropagation()}
-										/>
-									</Table.Cell>
-									<Table.Cell class="min-w-[10px] font-medium">
-										S{String(season.number).padStart(2, '0')}
-									</Table.Cell>
-									<Table.Cell class="min-w-[10px] font-medium">
-										<CheckmarkX state={season.downloaded} />
-									</Table.Cell>
-									<Table.Cell class="min-w-[50px]">{season.name}</Table.Cell>
-									<Table.Cell class="max-w-[300px] truncate">{season.overview}</Table.Cell>
-									<Table.Cell class="w-[64px] text-center">
-										<button
-											class="inline-flex cursor-pointer items-center
-												justify-center
-												rounded-md p-1
-												transition-colors
-												hover:bg-muted/95
-												focus-visible:ring-2
-												focus-visible:ring-ring focus-visible:outline-none"
-											onclick={(e) => {
-												e.stopPropagation();
-												goto(
-													resolve('/dashboard/tv/[showId]/[seasonId]', {
-														showId: show.id,
-														seasonId: season.id
-													})
-												);
-											}}
-											aria-label="Season details"
-										>
-											<Ellipsis size={16} class="text-muted-foreground" />
-										</button>
-									</Table.Cell>
-								</Table.Row>
-								{#if expandedSeasons.has(season.id)}
-									{#each season.episodes as episode (episode.id)}
-										<Table.Row class="bg-muted/20">
-											<Table.Cell class="w-[40px]">
-												<Checkbox
-													checked={selectedEpisodes.has(episode.id)}
-													onCheckedChange={() => toggleEpisodeSelection(episode.id)}
-													onclick={(e) => e.stopPropagation()}
-												/>
-											</Table.Cell>
-											<Table.Cell class="min-w-[10px] font-medium">
-												E{String(episode.number).padStart(2, '0')}
-											</Table.Cell>
-											<Table.Cell class="min-w-[10px] font-medium">
-												<CheckmarkX state={episode.downloaded} />
-											</Table.Cell>
-											<Table.Cell class="min-w-[50px]">{episode.title}</Table.Cell>
-											<Table.Cell colspan={2} class="truncate">{episode.overview}</Table.Cell>
-										</Table.Row>
-									{/each}
-								{/if}
-							{/each}
-						{:else}
-							<Table.Row>
-								<Table.Cell colspan={3} class="text-center">No season data available.</Table.Cell>
+								<Table.Cell class="max-w-[300px] truncate"
+									>{getLocalizedSeasonOverview(season, currentLocale)}</Table.Cell
+								>
+								<Table.Cell class="w-[64px] text-center">
+									<Button
+										variant="ghost"
+										size="sm"
+										class="size-8 p-0"
+										onclick={(e) => {
+											e.stopPropagation();
+											goto(
+												resolve('/dashboard/tv/[showId]/[seasonId]', {
+													showId: show.id,
+													seasonId: season.id
+												})
+											);
+										}}
+										aria-label={t('details.seasonDetails')}
+									>
+										<Ellipsis size={16} class="text-muted-foreground" />
+									</Button>
+								</Table.Cell>
 							</Table.Row>
-						{/if}
-					</Table.Body>
-				</Table.Root>
-			</Card.Content>
-		</Card.Root>
-	</div>
-	<div class="flex-1 rounded-xl">
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Torrent Information</Card.Title>
-				<Card.Description>A list of all torrents associated with this show.</Card.Description>
-			</Card.Header>
+							{#if expandedSeasons.has(season.id)}
+								{#each season.episodes as episode (episode.id)}
+									<Table.Row class="bg-muted/30 hover:bg-muted/30">
+										<Table.Cell class="w-[40px]">
+											<Checkbox
+												checked={selectedEpisodes.has(episode.id)}
+												onCheckedChange={() => toggleEpisodeSelection(episode.id)}
+												onclick={(e) => e.stopPropagation()}
+											/>
+										</Table.Cell>
+										<Table.Cell class="min-w-[10px] font-medium">
+											E{String(episode.number).padStart(2, '0')}
+										</Table.Cell>
+										<Table.Cell class="min-w-[10px] font-medium">
+											<CheckmarkX state={episode.downloaded} />
+										</Table.Cell>
+										<Table.Cell class="min-w-[50px]"
+											>{getLocalizedEpisodeTitle(episode, currentLocale)}</Table.Cell
+										>
+										<Table.Cell colspan={2} class="truncate"
+											>{getLocalizedEpisodeOverview(episode, currentLocale)}</Table.Cell
+										>
+									</Table.Row>
+								{/each}
+							{/if}
+						{/each}
+					{:else}
+						<Table.Row>
+							<Table.Cell colspan={3} class="text-center">{t('details.noSeasonData')}</Table.Cell>
+						</Table.Row>
+					{/if}
+				</Table.Body>
+			</Table.Root>
+		</Card.Content>
+	</Card.Root>
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>{t('details.torrentInformation')}</Card.Title>
+			<Card.Description>{t('details.showTorrentsDesc')}</Card.Description>
+		</Card.Header>
 
-			<Card.Content class="w-full overflow-x-auto">
-				<TorrentTable isShow={true} torrents={torrents.torrents} showId={show.id} />
-			</Card.Content>
-		</Card.Root>
-	</div>
+		<Card.Content class="w-full overflow-x-auto">
+			<TorrentTable isShow={true} torrents={torrents.torrents} showId={show.id} />
+		</Card.Content>
+	</Card.Root>
 </main>

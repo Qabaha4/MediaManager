@@ -15,8 +15,8 @@
 <DropdownMenuPrimitive.Item
 	bind:ref
 	class={cn(
-		'relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0',
-		inset && 'pl-8',
+		'relative flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0',
+		inset && 'ps-8',
 		className
 	)}
 	{...restProps}

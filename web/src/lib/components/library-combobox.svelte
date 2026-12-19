@@ -10,6 +10,7 @@
 	import client from '$lib/api';
 	import type { PublicShow, PublicMovie, LibraryItem } from '$lib/api/api';
 	import { invalidateAll } from '$app/navigation';
+	import { t } from '$lib/i18n.svelte';
 
 	let {
 		media,
@@ -20,11 +21,11 @@
 	} = $props();
 
 	let open = $state(false);
-	let value = $derived(media.library === '' ? 'Default' : media.library);
 	let libraries: LibraryItem[] = $state([]);
 	let triggerRef: HTMLButtonElement = $state(null!);
+	const value = $derived(!media.library || media.library === '' ? 'Default' : media.library);
 	const selectedLabel: string = $derived(
-		libraries.find((item) => item.name === value)?.name ?? 'Default'
+		libraries.find((item) => item.name === value)?.name ?? value
 	);
 	onMount(async () => {
 		const tvLibraries = await client.GET('/api/v1/tv/shows/libraries');
@@ -36,16 +37,15 @@
 			libraries = movieLibraries.data as LibraryItem[];
 		}
 
-		if (!value && libraries.length > 0) {
-			value = 'Default';
+		if (!libraries.some((item) => item.name === 'Default')) {
+			libraries.push({
+				name: 'Default',
+				path: 'Default'
+			} as LibraryItem);
 		}
-		libraries.push({
-			name: 'Default',
-			path: 'Default'
-		} as LibraryItem);
 	});
 
-	async function handleSelect() {
+	async function handleSelect(libraryName: string) {
 		open = false;
 		await tick();
 		triggerRef.focus();
@@ -54,22 +54,22 @@
 			response = await client.POST('/api/v1/tv/shows/{show_id}/library', {
 				params: {
 					path: { show_id: media.id! },
-					query: { library: selectedLabel }
+					query: { library: libraryName }
 				}
 			});
 		} else {
 			response = await client.POST('/api/v1/movies/{movie_id}/library', {
 				params: {
 					path: { movie_id: media.id! },
-					query: { library: selectedLabel }
+					query: { library: libraryName }
 				}
 			});
 		}
 		if (response.error) {
-			toast.error('Failed to update library');
+			toast.error(t('library.updateFailed'));
 		} else {
-			toast.success(`Library updated to ${selectedLabel}`);
-			media.library = selectedLabel;
+			toast.success(t('library.updatedTo', { name: libraryName }));
+			media.library = libraryName;
 		}
 		await invalidateAll();
 	}
@@ -88,27 +88,26 @@
 			<Button
 				{...props}
 				variant="outline"
-				class="w-[200px] justify-between"
+				class="w-full justify-between sm:w-[220px]"
 				role="combobox"
 				aria-expanded={open}
 			>
-				Select Library
-				<ChevronsUpDownIcon class="opacity-50" />
+				<span class="truncate">{selectedLabel}</span>
+				<ChevronsUpDownIcon class="shrink-0 opacity-50" />
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
-	<Popover.Content class="w-[200px] p-0">
+	<Popover.Content class="w-[calc(100vw-2rem)] p-0 sm:w-[220px]">
 		<Command.Root>
-			<Command.Input placeholder="Search library..." />
+			<Command.Input placeholder={t('library.searchPlaceholder')} />
 			<Command.List>
-				<Command.Empty>No library found.</Command.Empty>
+				<Command.Empty>{t('library.noneFound')}</Command.Empty>
 				<Command.Group value="libraries">
 					{#each libraries as item (item.name)}
 						<Command.Item
 							value={item.name}
 							onSelect={() => {
-								value = item.name;
-								handleSelect();
+								handleSelect(item.name);
 								closeAndFocusTrigger();
 							}}
 						>

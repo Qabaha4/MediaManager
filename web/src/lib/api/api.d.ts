@@ -649,6 +649,57 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v1/torrent/live': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get Live Torrents */
+		get: operations['get_live_torrents_api_v1_torrent_live_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/torrent/{torrent_id}/pause': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Pause Torrent Download */
+		post: operations['pause_torrent_download_api_v1_torrent__torrent_id__pause_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/torrent/{torrent_id}/resume': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Resume Torrent Download */
+		post: operations['resume_torrent_download_api_v1_torrent__torrent_id__resume_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v1/torrent/{torrent_id}': {
 		parameters: {
 			query?: never;
@@ -869,6 +920,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v1/movies/{movie_id}/metadata': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Update Movie Metadata
+		 * @description Update a movie's metadata from the provider, optionally in a specific language.
+		 */
+		post: operations['update_movie_metadata_api_v1_movies__movie_id__metadata_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v1/movies/{movie_id}/library': {
 		parameters: {
 			query?: never;
@@ -1037,6 +1108,635 @@ export interface paths {
 		patch: operations['mark_notification_as_unread_api_v1_notification__notification_id__unread_patch'];
 		trace?: never;
 	};
+	'/api/v1/admin/config/integrations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get Integrations Config */
+		get: operations['get_integrations_config_api_v1_admin_config_integrations_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/qbittorrent': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Qbittorrent Config */
+		put: operations['update_qbittorrent_config_api_v1_admin_config_qbittorrent_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/jackett': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Jackett Config */
+		put: operations['update_jackett_config_api_v1_admin_config_jackett_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/qbittorrent/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Qbittorrent Connection */
+		post: operations['test_qbittorrent_connection_api_v1_admin_config_qbittorrent_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/jackett/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Jackett Connection */
+		post: operations['test_jackett_connection_api_v1_admin_config_jackett_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/prowlarr': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Prowlarr Config */
+		put: operations['update_prowlarr_config_api_v1_admin_config_prowlarr_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/prowlarr/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Prowlarr Connection */
+		post: operations['test_prowlarr_connection_api_v1_admin_config_prowlarr_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/transmission': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Transmission Config */
+		put: operations['update_transmission_config_api_v1_admin_config_transmission_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/transmission/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Transmission Connection */
+		post: operations['test_transmission_connection_api_v1_admin_config_transmission_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/sabnzbd': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Sabnzbd Config */
+		put: operations['update_sabnzbd_config_api_v1_admin_config_sabnzbd_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/sabnzbd/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Sabnzbd Connection */
+		post: operations['test_sabnzbd_connection_api_v1_admin_config_sabnzbd_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/smtp': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Smtp Config */
+		put: operations['update_smtp_config_api_v1_admin_config_notifications_smtp_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/smtp/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Smtp Connection */
+		post: operations['test_smtp_connection_api_v1_admin_config_notifications_smtp_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/email': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Email Notifications Config */
+		put: operations['update_email_notifications_config_api_v1_admin_config_notifications_email_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/gotify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Gotify Config */
+		put: operations['update_gotify_config_api_v1_admin_config_notifications_gotify_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/gotify/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Gotify Connection */
+		post: operations['test_gotify_connection_api_v1_admin_config_notifications_gotify_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/ntfy': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Ntfy Config */
+		put: operations['update_ntfy_config_api_v1_admin_config_notifications_ntfy_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/ntfy/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Ntfy Connection */
+		post: operations['test_ntfy_connection_api_v1_admin_config_notifications_ntfy_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/pushover': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Pushover Config */
+		put: operations['update_pushover_config_api_v1_admin_config_notifications_pushover_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/notifications/pushover/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Test Pushover Connection */
+		post: operations['test_pushover_connection_api_v1_admin_config_notifications_pushover_test_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/scoring-rules': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Scoring Rules */
+		put: operations['update_scoring_rules_api_v1_admin_config_scoring_rules_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/libraries': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Libraries */
+		put: operations['update_libraries_api_v1_admin_config_libraries_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/auth': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update Auth Config */
+		put: operations['update_auth_config_api_v1_admin_config_auth_put'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/health': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Integrations Health */
+		get: operations['integrations_health_api_v1_admin_config_health_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/audit': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List Audit Log */
+		get: operations['list_audit_log_api_v1_admin_config_audit_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/backup/database': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Backup Database */
+		get: operations['backup_database_api_v1_admin_config_backup_database_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/backup/config/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Import Config */
+		post: operations['import_config_api_v1_admin_config_backup_config_import_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/config/download-folder-files': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Download Folder Files */
+		get: operations['download_folder_files_api_v1_admin_config_download_folder_files_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/auth/passkey': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List Passkeys */
+		get: operations['list_passkeys_api_v1_auth_passkey_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/auth/passkey/register/options': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Register Options */
+		post: operations['register_options_api_v1_auth_passkey_register_options_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/auth/passkey/register/verify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Register Verify */
+		post: operations['register_verify_api_v1_auth_passkey_register_verify_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/auth/passkey/{passkey_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete Passkey */
+		delete: operations['delete_passkey_api_v1_auth_passkey__passkey_id__delete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/auth/passkey/login/options': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Login Options */
+		post: operations['login_options_api_v1_auth_passkey_login_options_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/auth/passkey/login/verify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Login Verify */
+		post: operations['login_verify_api_v1_auth_passkey_login_verify_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/push/config': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Push Config */
+		get: operations['push_config_api_v1_push_config_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/push/subscribe': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Subscribe */
+		post: operations['subscribe_api_v1_push_subscribe_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/push/unsubscribe': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Unsubscribe */
+		post: operations['unsubscribe_api_v1_push_unsubscribe_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/': {
 		parameters: {
 			query?: never;
@@ -1105,12 +1805,25 @@ export interface components {
 			 * Is Superuser
 			 * @default false
 			 */
-			is_superuser?: boolean;
+			is_superuser: boolean;
 			/**
 			 * Is Verified
 			 * @default true
 			 */
-			is_verified?: boolean;
+			is_verified: boolean;
+		};
+		/** AuditPublic */
+		AuditPublic: {
+			/** Id */
+			id: unknown;
+			/** User Email */
+			user_email: string;
+			/** Action */
+			action: string;
+			/** Detail */
+			detail: string;
+			/** Created At */
+			created_at?: unknown;
 		};
 		/** AuthMetadata */
 		AuthMetadata: {
@@ -1118,6 +1831,67 @@ export interface components {
 			oauth_providers: string[];
 			/** Registration Enabled */
 			registration_enabled: boolean;
+			/** Forgot Password Enabled */
+			forgot_password_enabled: boolean;
+		};
+		/** AuthPublic */
+		AuthPublic: {
+			/** Registration Enabled */
+			registration_enabled: boolean;
+			/** Email Password Resets */
+			email_password_resets: boolean;
+			/** Forgot Password Enabled */
+			forgot_password_enabled: boolean;
+			/** Oidc Enabled */
+			oidc_enabled: boolean;
+			/** Oidc Client Id */
+			oidc_client_id: string;
+			/** Oidc Client Secret Set */
+			oidc_client_secret_set: boolean;
+			/** Oidc Configuration Endpoint */
+			oidc_configuration_endpoint: string;
+			/** Oidc Name */
+			oidc_name: string;
+		};
+		/** AuthUpdate */
+		AuthUpdate: {
+			/**
+			 * Registration Enabled
+			 * @default false
+			 */
+			registration_enabled: boolean;
+			/**
+			 * Email Password Resets
+			 * @default false
+			 */
+			email_password_resets: boolean;
+			/**
+			 * Forgot Password Enabled
+			 * @default true
+			 */
+			forgot_password_enabled?: boolean;
+			/**
+			 * Oidc Enabled
+			 * @default false
+			 */
+			oidc_enabled: boolean;
+			/**
+			 * Oidc Client Id
+			 * @default
+			 */
+			oidc_client_id: string;
+			/** Oidc Client Secret */
+			oidc_client_secret?: string | null;
+			/**
+			 * Oidc Configuration Endpoint
+			 * @default
+			 */
+			oidc_configuration_endpoint: string;
+			/**
+			 * Oidc Name
+			 * @default OAuth2
+			 */
+			oidc_name: string;
 		};
 		/** BearerResponse */
 		BearerResponse: {
@@ -1202,6 +1976,54 @@ export interface components {
 			/** Token */
 			token: string;
 		};
+		/** ConfigImportRequest */
+		ConfigImportRequest: {
+			/** Content */
+			content: string;
+		};
+		/** ConnectionTestResult */
+		ConnectionTestResult: {
+			/** Ok */
+			ok: boolean;
+			/** Message */
+			message: string;
+		};
+		/** DownloadFolderFile */
+		DownloadFolderFile: {
+			/** Name */
+			name: string;
+			/** Path */
+			path: string;
+			/** Size */
+			size: number;
+		};
+		/** DownloadFolderFilesPublic */
+		DownloadFolderFilesPublic: {
+			/** Directory */
+			directory: string;
+			/** Files */
+			files: components['schemas']['DownloadFolderFile'][];
+		};
+		/** EmailNotificationsPublic */
+		EmailNotificationsPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Emails */
+			emails: string[];
+		};
+		/** EmailNotificationsUpdate */
+		EmailNotificationsUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Emails
+			 * @default []
+			 */
+			emails: string[];
+		};
 		/** Episode */
 		Episode: {
 			/**
@@ -1217,6 +2039,22 @@ export interface components {
 			title: string;
 			/** Overview */
 			overview?: string | null;
+			/** Air Date */
+			air_date?: string | null;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['EpisodeTranslation'];
+			};
+		};
+		/** EpisodeTranslation */
+		EpisodeTranslation: {
+			/**
+			 * Title
+			 * @default ""
+			 */
+			title: string;
+			/** Overview */
+			overview?: string | null;
 		};
 		/** ErrorModel */
 		ErrorModel: {
@@ -1227,10 +2065,84 @@ export interface components {
 						[key: string]: string;
 				  };
 		};
+		/** FlagScoringRulePublic */
+		FlagScoringRulePublic: {
+			/** Name */
+			name: string;
+			/** Flags */
+			flags: string[];
+			/** Score Modifier */
+			score_modifier: number;
+			/** Negate */
+			negate: boolean;
+		};
+		/** FlagScoringRuleUpdate */
+		FlagScoringRuleUpdate: {
+			/** Name */
+			name: string;
+			/**
+			 * Flags
+			 * @default []
+			 */
+			flags: string[];
+			/**
+			 * Score Modifier
+			 * @default 0
+			 */
+			score_modifier: number;
+			/**
+			 * Negate
+			 * @default false
+			 */
+			negate: boolean;
+		};
+		/** GotifyPublic */
+		GotifyPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Url */
+			url: string;
+			/** Api Key Set */
+			api_key_set: boolean;
+		};
+		/** GotifyUpdate */
+		GotifyUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Url
+			 * @default
+			 */
+			url: string;
+			/** Api Key */
+			api_key?: string | null;
+		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
 			/** Detail */
 			detail?: components['schemas']['ValidationError'][];
+		};
+		/** HealthCheckPublic */
+		HealthCheckPublic: {
+			/** Name */
+			name: string;
+			/** Enabled */
+			enabled: boolean;
+			/** Status */
+			status: string;
+			/**
+			 * Message
+			 * @default
+			 */
+			message: string;
+		};
+		/** HealthPublic */
+		HealthPublic: {
+			/** Checks */
+			checks: components['schemas']['HealthCheckPublic'][];
 		};
 		/** IndexerQueryResult */
 		IndexerQueryResult: {
@@ -1264,12 +2176,151 @@ export interface components {
 			/** Episode */
 			readonly episode: number[];
 		};
+		/** IntegrationsPublic */
+		IntegrationsPublic: {
+			qbittorrent: components['schemas']['QbittorrentPublic'];
+			jackett: components['schemas']['JackettPublic'];
+			prowlarr: components['schemas']['ProwlarrPublic'];
+			transmission: components['schemas']['TransmissionPublic'];
+			sabnzbd: components['schemas']['SabnzbdPublic'];
+			notifications: components['schemas']['NotificationsPublic'];
+			scoring_rules: components['schemas']['ScoringRulesPublic'];
+			libraries: components['schemas']['LibrariesPublic'];
+			auth: components['schemas']['AuthPublic'];
+		};
+		/** JackettPublic */
+		JackettPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Url */
+			url: string;
+			/** Api Key Set */
+			api_key_set: boolean;
+			/** Indexers */
+			indexers: string[];
+			/** Timeout Seconds */
+			timeout_seconds: number;
+		};
+		/** JackettUpdate */
+		JackettUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Url
+			 * @default http://localhost:9117
+			 */
+			url: string;
+			/** Api Key */
+			api_key?: string | null;
+			/**
+			 * Indexers
+			 * @default [
+			 *       "all"
+			 *     ]
+			 */
+			indexers: string[];
+			/**
+			 * Timeout Seconds
+			 * @default 60
+			 */
+			timeout_seconds: number;
+		};
+		/** LibrariesPublic */
+		LibrariesPublic: {
+			/** Tv Libraries */
+			tv_libraries: components['schemas']['LibraryPublic'][];
+			/** Movie Libraries */
+			movie_libraries: components['schemas']['LibraryPublic'][];
+		};
+		/** LibrariesUpdate */
+		LibrariesUpdate: {
+			/**
+			 * Tv Libraries
+			 * @default []
+			 */
+			tv_libraries: components['schemas']['LibraryUpdate'][];
+			/**
+			 * Movie Libraries
+			 * @default []
+			 */
+			movie_libraries: components['schemas']['LibraryUpdate'][];
+		};
 		/** LibraryItem */
 		LibraryItem: {
 			/** Name */
 			name: string;
 			/** Path */
 			path: string;
+		};
+		/** LibraryPublic */
+		LibraryPublic: {
+			/** Name */
+			name: string;
+			/** Path */
+			path: string;
+		};
+		/** LibraryUpdate */
+		LibraryUpdate: {
+			/** Name */
+			name: string;
+			/** Path */
+			path: string;
+		};
+		/**
+		 * LiveTorrentInfo
+		 * @description A torrent plus live download-client telemetry (when available).
+		 */
+		LiveTorrentInfo: {
+			/**
+			 * Id
+			 * Format: uuid
+			 */
+			id: string;
+			/** Title */
+			title: string;
+			status: components['schemas']['TorrentStatus'];
+			quality: components['schemas']['Quality'];
+			/** Imported */
+			imported: boolean;
+			/** Usenet */
+			usenet: boolean;
+			/** Hash */
+			hash: string;
+			/** Progress */
+			progress?: number | null;
+			/** Download Speed */
+			download_speed?: number | null;
+			/** Upload Speed */
+			upload_speed?: number | null;
+			/** Eta Seconds */
+			eta_seconds?: number | null;
+			/** Downloaded Bytes */
+			downloaded_bytes?: number | null;
+			/** Total Bytes */
+			total_bytes?: number | null;
+			/** State */
+			state?: string | null;
+		};
+		/** LoginOptionsResponse */
+		LoginOptionsResponse: {
+			/** State */
+			state: string;
+			/** Options */
+			options: {
+				[key: string]: unknown;
+			};
+		};
+		/** LoginVerifyRequest */
+		LoginVerifyRequest: {
+			/** State */
+			state: string;
+			/** Credential */
+			credential: {
+				[key: string]: unknown;
+			};
 		};
 		/** MediaImportSuggestion */
 		MediaImportSuggestion: {
@@ -1280,6 +2331,23 @@ export interface components {
 			directory: string;
 			/** Candidates */
 			candidates: components['schemas']['MetaDataProviderSearchResult'][];
+		};
+		/** MediaTranslation */
+		MediaTranslation: {
+			/** Name */
+			name: string;
+			/**
+			 * Overview
+			 * @default
+			 */
+			overview: string;
+			/** Year */
+			year?: number | null;
+			/**
+			 * Has Poster
+			 * @default false
+			 */
+			has_poster: boolean;
 		};
 		/** MetaDataProviderSearchResult */
 		MetaDataProviderSearchResult: {
@@ -1328,6 +2396,12 @@ export interface components {
 			library: string;
 			/** Original Language */
 			original_language?: string | null;
+			/** Metadata Language */
+			metadata_language?: string | null;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['MediaTranslation'];
+			};
 			/** Imdb Id */
 			imdb_id?: string | null;
 		};
@@ -1375,10 +2449,85 @@ export interface components {
 			 */
 			timestamp?: string;
 		};
+		/** NotificationsPublic */
+		NotificationsPublic: {
+			smtp_config: components['schemas']['SmtpPublic'];
+			email_notifications: components['schemas']['EmailNotificationsPublic'];
+			gotify: components['schemas']['GotifyPublic'];
+			ntfy: components['schemas']['NtfyPublic'];
+			pushover: components['schemas']['PushoverPublic'];
+		};
+		/** NtfyPublic */
+		NtfyPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Url */
+			url: string;
+		};
+		/** NtfyUpdate */
+		NtfyUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Url
+			 * @default
+			 */
+			url: string;
+		};
 		/** OAuth2AuthorizeResponse */
 		OAuth2AuthorizeResponse: {
 			/** Authorization Url */
 			authorization_url: string;
+		};
+		/** PasskeyPublic */
+		PasskeyPublic: {
+			/**
+			 * Id
+			 * Format: uuid
+			 */
+			id: string;
+			/** Name */
+			name: string;
+			/** Transports */
+			transports?: string[] | null;
+			/** Created At */
+			created_at?: string | null;
+			/** Last Used At */
+			last_used_at?: string | null;
+		};
+		/** ProwlarrPublic */
+		ProwlarrPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Url */
+			url: string;
+			/** Api Key Set */
+			api_key_set: boolean;
+			/** Timeout Seconds */
+			timeout_seconds: number;
+		};
+		/** ProwlarrUpdate */
+		ProwlarrUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Url
+			 * @default http://localhost:9696
+			 */
+			url: string;
+			/** Api Key */
+			api_key?: string | null;
+			/**
+			 * Timeout Seconds
+			 * @default 60
+			 */
+			timeout_seconds: number;
 		};
 		/** PublicEpisode */
 		PublicEpisode: {
@@ -1398,21 +2547,27 @@ export interface components {
 			title: string;
 			/** Overview */
 			overview?: string | null;
+			/** Air Date */
+			air_date?: string | null;
 			/** External Id */
 			external_id: number;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['EpisodeTranslation'];
+			};
 		};
 		/** PublicEpisodeFile */
 		PublicEpisodeFile: {
+			quality: components['schemas']['Quality'];
+			/** Torrent Id */
+			torrent_id?: string | null;
+			/** File Path Suffix */
+			file_path_suffix: string;
 			/**
 			 * Episode Id
 			 * Format: uuid
 			 */
 			episode_id: string;
-			quality: components['schemas']['Quality'];
-			/** Torrent Id */
-			torrent_id: string | null;
-			/** File Path Suffix */
-			file_path_suffix: string;
 			/**
 			 * Downloaded
 			 * @default false
@@ -1443,6 +2598,12 @@ export interface components {
 			library: string;
 			/** Original Language */
 			original_language?: string | null;
+			/** Metadata Language */
+			metadata_language?: string | null;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['MediaTranslation'];
+			};
 			/** Imdb Id */
 			imdb_id?: string | null;
 			/**
@@ -1450,24 +2611,21 @@ export interface components {
 			 * @default false
 			 */
 			downloaded: boolean;
-			/**
-			 * Torrents
-			 * @default []
-			 */
-			torrents: components['schemas']['MovieTorrent'][];
+			/** Torrents */
+			torrents?: components['schemas']['MovieTorrent'][];
 		};
 		/** PublicMovieFile */
 		PublicMovieFile: {
+			quality: components['schemas']['Quality'];
+			/** Torrent Id */
+			torrent_id?: string | null;
+			/** File Path Suffix */
+			file_path_suffix: string;
 			/**
 			 * Movie Id
 			 * Format: uuid
 			 */
 			movie_id: string;
-			/** File Path Suffix */
-			file_path_suffix: string;
-			quality: components['schemas']['Quality'];
-			/** Torrent Id */
-			torrent_id?: string | null;
 			/**
 			 * Imported
 			 * @default false
@@ -1494,6 +2652,10 @@ export interface components {
 			overview: string;
 			/** External Id */
 			external_id: number;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['SeasonTranslation'];
+			};
 			/** Episodes */
 			episodes: components['schemas']['PublicEpisode'][];
 		};
@@ -1526,14 +2688,112 @@ export interface components {
 			continuous_download: boolean;
 			/** Library */
 			library: string;
+			/** Metadata Language */
+			metadata_language?: string | null;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['MediaTranslation'];
+			};
 			/** Seasons */
 			seasons: components['schemas']['PublicSeason'][];
+		};
+		/** PushConfigPublic */
+		PushConfigPublic: {
+			/** Configured */
+			configured: boolean;
+			/** Public Key */
+			public_key?: string | null;
+		};
+		/** PushoverPublic */
+		PushoverPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Api Key Set */
+			api_key_set: boolean;
+			/** User Set */
+			user_set: boolean;
+		};
+		/** PushoverUpdate */
+		PushoverUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/** Api Key */
+			api_key?: string | null;
+			/** User */
+			user?: string | null;
+		};
+		/** QbittorrentPublic */
+		QbittorrentPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Host */
+			host: string;
+			/** Port */
+			port: number;
+			/** Username */
+			username: string;
+			/** Password Set */
+			password_set: boolean;
+			/** Category Name */
+			category_name: string;
+			/** Category Save Path */
+			category_save_path: string;
+		};
+		/** QbittorrentUpdate */
+		QbittorrentUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Host
+			 * @default localhost
+			 */
+			host: string;
+			/**
+			 * Port
+			 * @default 8080
+			 */
+			port: number;
+			/**
+			 * Username
+			 * @default admin
+			 */
+			username: string;
+			/** Password */
+			password?: string | null;
+			/**
+			 * Category Name
+			 * @default MediaManager
+			 */
+			category_name: string;
+			/**
+			 * Category Save Path
+			 * @default /data/torrents
+			 */
+			category_save_path: string;
 		};
 		/**
 		 * Quality
 		 * @enum {integer}
 		 */
 		Quality: 1 | 2 | 3 | 4 | 5;
+		/** RegisterVerifyRequest */
+		RegisterVerifyRequest: {
+			/** Credential */
+			credential: {
+				[key: string]: unknown;
+			};
+			/**
+			 * Name
+			 * @default
+			 */
+			name: string;
+		};
 		/** RichMovieTorrent */
 		RichMovieTorrent: {
 			/**
@@ -1547,6 +2807,10 @@ export interface components {
 			year: number | null;
 			/** Metadata Provider */
 			metadata_provider: string;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['MediaTranslation'];
+			};
 			/** Torrents */
 			torrents: components['schemas']['MovieTorrent'][];
 		};
@@ -1585,8 +2849,101 @@ export interface components {
 			year: number | null;
 			/** Metadata Provider */
 			metadata_provider: string;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['MediaTranslation'];
+			};
 			/** Torrents */
 			torrents: components['schemas']['RichSeasonTorrent'][];
+		};
+		/** SabnzbdPublic */
+		SabnzbdPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Host */
+			host: string;
+			/** Port */
+			port: number;
+			/** Api Key Set */
+			api_key_set: boolean;
+			/** Base Path */
+			base_path: string;
+		};
+		/** SabnzbdUpdate */
+		SabnzbdUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Host
+			 * @default http://localhost
+			 */
+			host: string;
+			/**
+			 * Port
+			 * @default 8080
+			 */
+			port: number;
+			/** Api Key */
+			api_key?: string | null;
+			/**
+			 * Base Path
+			 * @default /api
+			 */
+			base_path: string;
+		};
+		/** ScoringRuleSetPublic */
+		ScoringRuleSetPublic: {
+			/** Name */
+			name: string;
+			/** Libraries */
+			libraries: string[];
+			/** Rule Names */
+			rule_names: string[];
+		};
+		/** ScoringRuleSetUpdate */
+		ScoringRuleSetUpdate: {
+			/** Name */
+			name: string;
+			/**
+			 * Libraries
+			 * @default []
+			 */
+			libraries: string[];
+			/**
+			 * Rule Names
+			 * @default []
+			 */
+			rule_names: string[];
+		};
+		/** ScoringRulesPublic */
+		ScoringRulesPublic: {
+			/** Title Scoring Rules */
+			title_scoring_rules: components['schemas']['TitleScoringRulePublic'][];
+			/** Indexer Flag Scoring Rules */
+			indexer_flag_scoring_rules: components['schemas']['FlagScoringRulePublic'][];
+			/** Scoring Rule Sets */
+			scoring_rule_sets: components['schemas']['ScoringRuleSetPublic'][];
+		};
+		/** ScoringRulesUpdate */
+		ScoringRulesUpdate: {
+			/**
+			 * Title Scoring Rules
+			 * @default []
+			 */
+			title_scoring_rules: components['schemas']['TitleScoringRuleUpdate'][];
+			/**
+			 * Indexer Flag Scoring Rules
+			 * @default []
+			 */
+			indexer_flag_scoring_rules: components['schemas']['FlagScoringRuleUpdate'][];
+			/**
+			 * Scoring Rule Sets
+			 * @default []
+			 */
+			scoring_rule_sets: components['schemas']['ScoringRuleSetUpdate'][];
 		};
 		/** Season */
 		Season: {
@@ -1603,8 +2960,25 @@ export interface components {
 			overview: string;
 			/** External Id */
 			external_id: number;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['SeasonTranslation'];
+			};
 			/** Episodes */
 			episodes: components['schemas']['Episode'][];
+		};
+		/** SeasonTranslation */
+		SeasonTranslation: {
+			/**
+			 * Name
+			 * @default ""
+			 */
+			name: string;
+			/**
+			 * Overview
+			 * @default ""
+			 */
+			overview: string;
 		};
 		/** Show */
 		Show: {
@@ -1619,20 +2993,10 @@ export interface components {
 			overview: string;
 			/** Year */
 			year: number | null;
-			/**
-			 * Ended
-			 * @default false
-			 */
-			ended: boolean;
 			/** External Id */
 			external_id: number;
 			/** Metadata Provider */
 			metadata_provider: string;
-			/**
-			 * Continuous Download
-			 * @default false
-			 */
-			continuous_download: boolean;
 			/**
 			 * Library
 			 * @default Default
@@ -1640,10 +3004,109 @@ export interface components {
 			library: string;
 			/** Original Language */
 			original_language?: string | null;
+			/** Metadata Language */
+			metadata_language?: string | null;
+			/** Metadata Translations */
+			metadata_translations?: {
+				[key: string]: components['schemas']['MediaTranslation'];
+			};
 			/** Imdb Id */
 			imdb_id?: string | null;
+			/**
+			 * Ended
+			 * @default false
+			 */
+			ended: boolean;
+			/**
+			 * Continuous Download
+			 * @default false
+			 */
+			continuous_download: boolean;
 			/** Seasons */
 			seasons: components['schemas']['Season'][];
+		};
+		/** SmtpPublic */
+		SmtpPublic: {
+			/** Smtp Host */
+			smtp_host: string;
+			/** Smtp Port */
+			smtp_port: number;
+			/** Smtp User */
+			smtp_user: string;
+			/** Smtp Password Set */
+			smtp_password_set: boolean;
+			/** From Email */
+			from_email: string;
+			/** Use Tls */
+			use_tls: boolean;
+		};
+		/** SmtpUpdate */
+		SmtpUpdate: {
+			/**
+			 * Smtp Host
+			 * @default
+			 */
+			smtp_host: string;
+			/**
+			 * Smtp Port
+			 * @default 587
+			 */
+			smtp_port: number;
+			/**
+			 * Smtp User
+			 * @default
+			 */
+			smtp_user: string;
+			/** Smtp Password */
+			smtp_password?: string | null;
+			/**
+			 * From Email
+			 * @default
+			 */
+			from_email: string;
+			/**
+			 * Use Tls
+			 * @default false
+			 */
+			use_tls: boolean;
+		};
+		/** SubscribeRequest */
+		SubscribeRequest: {
+			/** Subscription */
+			subscription: {
+				[key: string]: unknown;
+			};
+		};
+		/** TitleScoringRulePublic */
+		TitleScoringRulePublic: {
+			/** Name */
+			name: string;
+			/** Keywords */
+			keywords: string[];
+			/** Score Modifier */
+			score_modifier: number;
+			/** Negate */
+			negate: boolean;
+		};
+		/** TitleScoringRuleUpdate */
+		TitleScoringRuleUpdate: {
+			/** Name */
+			name: string;
+			/**
+			 * Keywords
+			 * @default []
+			 */
+			keywords: string[];
+			/**
+			 * Score Modifier
+			 * @default 0
+			 */
+			score_modifier: number;
+			/**
+			 * Negate
+			 * @default false
+			 */
+			negate: boolean;
 		};
 		/** Torrent */
 		Torrent: {
@@ -1671,6 +3134,63 @@ export interface components {
 		 * @enum {integer}
 		 */
 		TorrentStatus: 1 | 2 | 3 | 4;
+		/** TransmissionPublic */
+		TransmissionPublic: {
+			/** Enabled */
+			enabled: boolean;
+			/** Host */
+			host: string;
+			/** Port */
+			port: number;
+			/** Username */
+			username: string;
+			/** Password Set */
+			password_set: boolean;
+			/** Https Enabled */
+			https_enabled: boolean;
+			/** Path */
+			path: string;
+		};
+		/** TransmissionUpdate */
+		TransmissionUpdate: {
+			/**
+			 * Enabled
+			 * @default false
+			 */
+			enabled: boolean;
+			/**
+			 * Host
+			 * @default localhost
+			 */
+			host: string;
+			/**
+			 * Port
+			 * @default 9091
+			 */
+			port: number;
+			/**
+			 * Username
+			 * @default
+			 */
+			username: string;
+			/** Password */
+			password?: string | null;
+			/**
+			 * Https Enabled
+			 * @default true
+			 */
+			https_enabled: boolean;
+			/**
+			 * Path
+			 * @default /transmission/rpc
+			 */
+			path: string;
+		};
+		/** UnsubscribeRequest */
+		UnsubscribeRequest: {
+			/** Endpoint */
+			endpoint: string;
+		};
 		/** UserCreate */
 		UserCreate: {
 			/**
@@ -1757,7 +3277,11 @@ export interface components {
 	headers: never;
 	pathItems: never;
 }
+export type AdminUserCreate = components['schemas']['AdminUserCreate'];
+export type AuditPublic = components['schemas']['AuditPublic'];
 export type AuthMetadata = components['schemas']['AuthMetadata'];
+export type AuthPublic = components['schemas']['AuthPublic'];
+export type AuthUpdate = components['schemas']['AuthUpdate'];
 export type BearerResponse = components['schemas']['BearerResponse'];
 export type BodyAuthCookieLoginApiV1AuthCookieLoginPost =
 	components['schemas']['Body_auth_cookie_login_api_v1_auth_cookie_login_post'];
@@ -1771,31 +3295,82 @@ export type BodyVerifyRequestTokenApiV1AuthRequestVerifyTokenPost =
 	components['schemas']['Body_verify_request_token_api_v1_auth_request_verify_token_post'];
 export type BodyVerifyVerifyApiV1AuthVerifyPost =
 	components['schemas']['Body_verify_verify_api_v1_auth_verify_post'];
+export type ConfigImportRequest = components['schemas']['ConfigImportRequest'];
+export type ConnectionTestResult = components['schemas']['ConnectionTestResult'];
+export type DownloadFolderFile = components['schemas']['DownloadFolderFile'];
+export type DownloadFolderFilesPublic = components['schemas']['DownloadFolderFilesPublic'];
+export type EmailNotificationsPublic = components['schemas']['EmailNotificationsPublic'];
+export type EmailNotificationsUpdate = components['schemas']['EmailNotificationsUpdate'];
 export type Episode = components['schemas']['Episode'];
+export type EpisodeTranslation = components['schemas']['EpisodeTranslation'];
 export type ErrorModel = components['schemas']['ErrorModel'];
+export type FlagScoringRulePublic = components['schemas']['FlagScoringRulePublic'];
+export type FlagScoringRuleUpdate = components['schemas']['FlagScoringRuleUpdate'];
+export type GotifyPublic = components['schemas']['GotifyPublic'];
+export type GotifyUpdate = components['schemas']['GotifyUpdate'];
 export type HttpValidationError = components['schemas']['HTTPValidationError'];
+export type HealthCheckPublic = components['schemas']['HealthCheckPublic'];
+export type HealthPublic = components['schemas']['HealthPublic'];
 export type IndexerQueryResult = components['schemas']['IndexerQueryResult'];
+export type IntegrationsPublic = components['schemas']['IntegrationsPublic'];
+export type JackettPublic = components['schemas']['JackettPublic'];
+export type JackettUpdate = components['schemas']['JackettUpdate'];
+export type LibrariesPublic = components['schemas']['LibrariesPublic'];
+export type LibrariesUpdate = components['schemas']['LibrariesUpdate'];
 export type LibraryItem = components['schemas']['LibraryItem'];
+export type LibraryPublic = components['schemas']['LibraryPublic'];
+export type LibraryUpdate = components['schemas']['LibraryUpdate'];
+export type LiveTorrentInfo = components['schemas']['LiveTorrentInfo'];
+export type LoginOptionsResponse = components['schemas']['LoginOptionsResponse'];
+export type LoginVerifyRequest = components['schemas']['LoginVerifyRequest'];
 export type MediaImportSuggestion = components['schemas']['MediaImportSuggestion'];
+export type MediaTranslation = components['schemas']['MediaTranslation'];
 export type MetaDataProviderSearchResult = components['schemas']['MetaDataProviderSearchResult'];
 export type Movie = components['schemas']['Movie'];
 export type MovieTorrent = components['schemas']['MovieTorrent'];
 export type Notification = components['schemas']['Notification'];
+export type NotificationsPublic = components['schemas']['NotificationsPublic'];
+export type NtfyPublic = components['schemas']['NtfyPublic'];
+export type NtfyUpdate = components['schemas']['NtfyUpdate'];
 export type OAuth2AuthorizeResponse = components['schemas']['OAuth2AuthorizeResponse'];
+export type PasskeyPublic = components['schemas']['PasskeyPublic'];
+export type ProwlarrPublic = components['schemas']['ProwlarrPublic'];
+export type ProwlarrUpdate = components['schemas']['ProwlarrUpdate'];
 export type PublicEpisode = components['schemas']['PublicEpisode'];
 export type PublicEpisodeFile = components['schemas']['PublicEpisodeFile'];
 export type PublicMovie = components['schemas']['PublicMovie'];
 export type PublicMovieFile = components['schemas']['PublicMovieFile'];
 export type PublicSeason = components['schemas']['PublicSeason'];
 export type PublicShow = components['schemas']['PublicShow'];
+export type PushConfigPublic = components['schemas']['PushConfigPublic'];
+export type PushoverPublic = components['schemas']['PushoverPublic'];
+export type PushoverUpdate = components['schemas']['PushoverUpdate'];
+export type QbittorrentPublic = components['schemas']['QbittorrentPublic'];
+export type QbittorrentUpdate = components['schemas']['QbittorrentUpdate'];
 export type Quality = components['schemas']['Quality'];
+export type RegisterVerifyRequest = components['schemas']['RegisterVerifyRequest'];
 export type RichMovieTorrent = components['schemas']['RichMovieTorrent'];
 export type RichSeasonTorrent = components['schemas']['RichSeasonTorrent'];
 export type RichShowTorrent = components['schemas']['RichShowTorrent'];
+export type SabnzbdPublic = components['schemas']['SabnzbdPublic'];
+export type SabnzbdUpdate = components['schemas']['SabnzbdUpdate'];
+export type ScoringRuleSetPublic = components['schemas']['ScoringRuleSetPublic'];
+export type ScoringRuleSetUpdate = components['schemas']['ScoringRuleSetUpdate'];
+export type ScoringRulesPublic = components['schemas']['ScoringRulesPublic'];
+export type ScoringRulesUpdate = components['schemas']['ScoringRulesUpdate'];
 export type Season = components['schemas']['Season'];
+export type SeasonTranslation = components['schemas']['SeasonTranslation'];
 export type Show = components['schemas']['Show'];
+export type SmtpPublic = components['schemas']['SmtpPublic'];
+export type SmtpUpdate = components['schemas']['SmtpUpdate'];
+export type SubscribeRequest = components['schemas']['SubscribeRequest'];
+export type TitleScoringRulePublic = components['schemas']['TitleScoringRulePublic'];
+export type TitleScoringRuleUpdate = components['schemas']['TitleScoringRuleUpdate'];
 export type Torrent = components['schemas']['Torrent'];
 export type TorrentStatus = components['schemas']['TorrentStatus'];
+export type TransmissionPublic = components['schemas']['TransmissionPublic'];
+export type TransmissionUpdate = components['schemas']['TransmissionUpdate'];
+export type UnsubscribeRequest = components['schemas']['UnsubscribeRequest'];
 export type UserCreate = components['schemas']['UserCreate'];
 export type UserRead = components['schemas']['UserRead'];
 export type UserUpdate = components['schemas']['UserUpdate'];
@@ -2569,6 +4144,7 @@ export interface operations {
 			query: {
 				query: string;
 				metadata_provider?: 'tmdb' | 'tvdb';
+				language?: string | null;
 			};
 			header?: never;
 			path?: never;
@@ -2600,6 +4176,7 @@ export interface operations {
 		parameters: {
 			query?: {
 				metadata_provider?: 'tmdb' | 'tvdb';
+				language?: string | null;
 			};
 			header?: never;
 			path?: never;
@@ -2848,9 +4425,45 @@ export interface operations {
 			};
 		};
 	};
+	update_movie_metadata_api_v1_movies__movie_id__metadata_post: {
+		parameters: {
+			query?: {
+				language?: string | null;
+				metadata_provider?: 'tmdb' | 'tvdb';
+			};
+			header?: never;
+			path: {
+				/** @description The ID of the movie */
+				movie_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PublicMovie'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	update_shows_metadata_api_v1_tv_shows__show_id__metadata_post: {
 		parameters: {
 			query?: {
+				language?: string | null;
 				metadata_provider?: 'tmdb' | 'tvdb';
 			};
 			header?: never;
@@ -3150,6 +4763,84 @@ export interface operations {
 			};
 		};
 	};
+	get_live_torrents_api_v1_torrent_live_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LiveTorrentInfo'][];
+				};
+			};
+		};
+	};
+	pause_torrent_download_api_v1_torrent__torrent_id__pause_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				torrent_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	resume_torrent_download_api_v1_torrent__torrent_id__resume_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				torrent_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	get_torrent_api_v1_torrent__torrent_id__get: {
 		parameters: {
 			query?: never;
@@ -3280,6 +4971,7 @@ export interface operations {
 			query: {
 				query: string;
 				metadata_provider?: 'tmdb' | 'tvdb';
+				language?: string | null;
 			};
 			header?: never;
 			path?: never;
@@ -3311,6 +5003,7 @@ export interface operations {
 		parameters: {
 			query?: {
 				metadata_provider?: 'tmdb' | 'tvdb';
+				language?: string | null;
 			};
 			header?: never;
 			path?: never;
@@ -3862,6 +5555,1104 @@ export interface operations {
 			};
 			/** @description Notification not found */
 			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	get_integrations_config_api_v1_admin_config_integrations_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+		};
+	};
+	update_qbittorrent_config_api_v1_admin_config_qbittorrent_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['QbittorrentUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_jackett_config_api_v1_admin_config_jackett_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['JackettUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_qbittorrent_connection_api_v1_admin_config_qbittorrent_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['QbittorrentUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_jackett_connection_api_v1_admin_config_jackett_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['JackettUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_prowlarr_config_api_v1_admin_config_prowlarr_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ProwlarrUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_prowlarr_connection_api_v1_admin_config_prowlarr_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ProwlarrUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_transmission_config_api_v1_admin_config_transmission_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TransmissionUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_transmission_connection_api_v1_admin_config_transmission_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TransmissionUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_sabnzbd_config_api_v1_admin_config_sabnzbd_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SabnzbdUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_sabnzbd_connection_api_v1_admin_config_sabnzbd_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SabnzbdUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_smtp_config_api_v1_admin_config_notifications_smtp_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SmtpUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_smtp_connection_api_v1_admin_config_notifications_smtp_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SmtpUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_email_notifications_config_api_v1_admin_config_notifications_email_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['EmailNotificationsUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_gotify_config_api_v1_admin_config_notifications_gotify_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GotifyUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_gotify_connection_api_v1_admin_config_notifications_gotify_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GotifyUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_ntfy_config_api_v1_admin_config_notifications_ntfy_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NtfyUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_ntfy_connection_api_v1_admin_config_notifications_ntfy_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NtfyUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_pushover_config_api_v1_admin_config_notifications_pushover_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PushoverUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	test_pushover_connection_api_v1_admin_config_notifications_pushover_test_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PushoverUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionTestResult'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_scoring_rules_api_v1_admin_config_scoring_rules_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ScoringRulesUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_libraries_api_v1_admin_config_libraries_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['LibrariesUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	update_auth_config_api_v1_admin_config_auth_put: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AuthUpdate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	integrations_health_api_v1_admin_config_health_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HealthPublic'];
+				};
+			};
+		};
+	};
+	list_audit_log_api_v1_admin_config_audit_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuditPublic'][];
+				};
+			};
+		};
+	};
+	backup_database_api_v1_admin_config_backup_database_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': unknown;
+				};
+			};
+		};
+	};
+	import_config_api_v1_admin_config_backup_config_import_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ConfigImportRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IntegrationsPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	download_folder_files_api_v1_admin_config_download_folder_files_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DownloadFolderFilesPublic'];
+				};
+			};
+		};
+	};
+	list_passkeys_api_v1_auth_passkey_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PasskeyPublic'][];
+				};
+			};
+		};
+	};
+	register_options_api_v1_auth_passkey_register_options_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						[key: string]: unknown;
+					};
+				};
+			};
+		};
+	};
+	register_verify_api_v1_auth_passkey_register_verify_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RegisterVerifyRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PasskeyPublic'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	delete_passkey_api_v1_auth_passkey__passkey_id__delete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				passkey_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	login_options_api_v1_auth_passkey_login_options_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LoginOptionsResponse'];
+				};
+			};
+		};
+	};
+	login_verify_api_v1_auth_passkey_login_verify_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['LoginVerifyRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': unknown;
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	push_config_api_v1_push_config_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PushConfigPublic'];
+				};
+			};
+		};
+	};
+	subscribe_api_v1_push_subscribe_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SubscribeRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	unsubscribe_api_v1_push_unsubscribe_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['UnsubscribeRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			204: {
 				headers: {
 					[name: string]: unknown;
 				};

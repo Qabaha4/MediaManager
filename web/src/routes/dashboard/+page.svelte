@@ -1,14 +1,16 @@
 <script lang="ts">
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
+	import PageHeader from '$lib/components/page-header.svelte';
+	import DashboardHero from '$lib/components/dashboard-hero.svelte';
 	import StatCard from '$lib/components/stats/stat-cards.svelte';
+	import IntegrationHealth from '$lib/components/integration-health.svelte';
+	import LibraryStats from '$lib/components/library-stats.svelte';
 	import RecommendedMediaCarousel from '$lib/components/recommended-media-carousel.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import client from '$lib/api';
 	import type { MetaDataProviderSearchResult } from '$lib/api/api.d.ts';
 	import type { PageProps } from './$types';
+	import { getMetadataLanguage, t } from '$lib/i18n.svelte';
 	let { data }: PageProps = $props();
 	let recommendedShows: MetaDataProviderSearchResult[] = $state([]);
 	let showsLoading = $state(true);
@@ -17,12 +19,13 @@
 	let moviesLoading = $state(true);
 
 	onMount(async () => {
-		client.GET('/api/v1/tv/recommended').then((res) => {
-			recommendedShows = res.data as MetaDataProviderSearchResult[];
+		const language = getMetadataLanguage();
+		client.GET('/api/v1/tv/recommended', { params: { query: { language } } }).then((res) => {
+			recommendedShows = (res.data ?? []) as MetaDataProviderSearchResult[];
 			showsLoading = false;
 		});
-		client.GET('/api/v1/movies/recommended').then((res) => {
-			recommendedMovies = res.data as MetaDataProviderSearchResult[];
+		client.GET('/api/v1/movies/recommended', { params: { query: { language } } }).then((res) => {
+			recommendedMovies = (res.data ?? []) as MetaDataProviderSearchResult[];
 			moviesLoading = false;
 		});
 	});
@@ -36,43 +39,36 @@
 	/>
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2">
-	<div class="flex items-center gap-2 px-4">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator class="mr-2 h-4" orientation="vertical" />
-		<Breadcrumb.Root>
-			<Breadcrumb.List>
-				<Breadcrumb.Item class="hidden md:block">
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>MediaManager</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Page>Home</Breadcrumb.Page>
-				</Breadcrumb.Item>
-			</Breadcrumb.List>
-		</Breadcrumb.Root>
-	</div>
-</header>
-<div class="flex flex-1 flex-col gap-4 p-4 pt-0">
-	<h1 class="scroll-m-20 text-center text-4xl font-extrabold tracking-tight lg:text-5xl">
-		Dashboard
-	</h1>
-	<main class="min-h-screen flex-1 items-center justify-center rounded-xl p-4 md:min-h-min">
-		<div class="mx-auto">
-			<div class="my-8 block text-2xl">Welcome to MediaManager!</div>
-			<StatCard showCount={data.tvShows?.length ?? 0} moviesCount={data.movies?.length ?? 0}
-			></StatCard>
-		</div>
-		<div class="mx-auto">
-			<h3 class="my-4 text-center text-2xl font-semibold">Trending Shows</h3>
-			<RecommendedMediaCarousel isLoading={showsLoading} isShow={true} media={recommendedShows} />
+<PageHeader crumbs={[{ label: t('nav.home') }]} />
+<main class="page-shell">
+	<DashboardHero movies={data.movies ?? []} shows={data.tvShows ?? []} />
+	<StatCard showCount={data.tvShows?.length ?? 0} moviesCount={data.movies?.length ?? 0}></StatCard>
+	<IntegrationHealth />
+	<LibraryStats movies={data.movies ?? []} shows={data.tvShows ?? []} />
 
-			<h3 class="my-4 text-center text-2xl font-semibold">Trending Movies</h3>
-			<RecommendedMediaCarousel
-				isLoading={moviesLoading}
-				isShow={false}
-				media={recommendedMovies}
-			/>
+	<section class="space-y-4">
+		<div class="section-heading">
+			<h2>{t('dashboard.trendingShows')}</h2>
+			<a
+				href={resolve('/dashboard/tv/add-show', {})}
+				class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+			>
+				{t('dashboard.moreRecommendations')}
+			</a>
 		</div>
-	</main>
-</div>
+		<RecommendedMediaCarousel isLoading={showsLoading} isShow={true} media={recommendedShows} />
+	</section>
+
+	<section class="space-y-4">
+		<div class="section-heading">
+			<h2>{t('dashboard.trendingMovies')}</h2>
+			<a
+				href={resolve('/dashboard/movies/add-movie', {})}
+				class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+			>
+				{t('dashboard.moreRecommendations')}
+			</a>
+		</div>
+		<RecommendedMediaCarousel isLoading={moviesLoading} isShow={false} media={recommendedMovies} />
+	</section>
+</main>

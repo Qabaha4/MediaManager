@@ -18,7 +18,7 @@
 	role="heading"
 	aria-level={level}
 	bind:this={ref}
-	class={cn('leading-none font-semibold tracking-tight', className)}
+	class={cn('font-display text-xl leading-none font-semibold tracking-[-0.02em]', className)}
 	{...restProps}
 >
 	{@render children?.()}

@@ -4,7 +4,14 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 import client from '$lib/api';
-import type { Show, Movie } from '$lib/api/api';
+import type {
+	Show,
+	Movie,
+	MediaTranslation,
+	EpisodeTranslation,
+	SeasonTranslation
+} from '$lib/api/api';
+import { getLocale, t, type Locale } from '$lib/i18n.svelte';
 
 export const qualityMap: { [key: number]: string } = {
 	1: '4K/UHD',
@@ -32,10 +39,161 @@ export function getTorrentStatusString(value: number): string {
 	return torrentStatusMap[value] || 'unknown';
 }
 
-export function getFullyQualifiedMediaName(media: { name: string; year: number | null }): string {
-	let name = media.name;
-	if (media.year != null) {
-		name += ' (' + media.year + ')';
+export function getTorrentStatusLabel(value: number): string {
+	return t(`torrentStatus.${getTorrentStatusString(value)}`);
+}
+
+export function getTorrentQualityLabel(value: number): string {
+	const quality = getTorrentQualityString(value);
+	return quality === 'unknown' ? t('quality.unknown') : quality;
+}
+
+export type LocalizableMedia = {
+	id?: string;
+	name: string;
+	overview?: string | null;
+	year: number | null;
+	metadata_provider?: string;
+	metadata_language?: string | null;
+	metadata_translations?: Record<string, MediaTranslation> | null;
+};
+
+export function getMediaTranslation(
+	media: LocalizableMedia,
+	locale: Locale = getLocale()
+): MediaTranslation | null {
+	const translations = media.metadata_translations ?? {};
+	return translations[locale] ?? translations.en ?? null;
+}
+
+export function getLocalizedMediaName(
+	media: LocalizableMedia,
+	locale: Locale = getLocale()
+): string {
+	const localized = getMediaTranslation(media, locale)?.name?.trim();
+	return localized || media.name;
+}
+
+export function getLocalizedMediaOverview(
+	media: LocalizableMedia,
+	locale: Locale = getLocale()
+): string {
+	const localized = getMediaTranslation(media, locale)?.overview?.trim();
+	if (localized) return localized;
+	return media.overview ?? '';
+}
+
+export function getLocalizedMediaYear(
+	media: LocalizableMedia,
+	locale: Locale = getLocale()
+): number | null {
+	const translation = getMediaTranslation(media, locale);
+	return translation?.year ?? media.year;
+}
+
+export type LocalizableSeason = {
+	name: string;
+	overview?: string | null;
+	metadata_translations?: Record<string, SeasonTranslation> | null;
+};
+
+export type LocalizableEpisode = {
+	title: string;
+	overview?: string | null;
+	metadata_translations?: Record<string, EpisodeTranslation> | null;
+};
+
+export type LocalizableShowMetadata = LocalizableMedia & {
+	seasons?: Array<
+		LocalizableSeason & {
+			episodes?: LocalizableEpisode[];
+		}
+	>;
+};
+
+export function getLocalizedSeasonName(
+	season: LocalizableSeason,
+	locale: Locale = getLocale()
+): string {
+	const localized = season.metadata_translations?.[locale]?.name?.trim();
+	return localized || season.name;
+}
+
+export function getLocalizedSeasonOverview(
+	season: LocalizableSeason,
+	locale: Locale = getLocale()
+): string {
+	const localized = season.metadata_translations?.[locale]?.overview?.trim();
+	if (localized) return localized;
+	return season.overview ?? '';
+}
+
+export function getLocalizedEpisodeTitle(
+	episode: LocalizableEpisode,
+	locale: Locale = getLocale()
+): string {
+	const localized = episode.metadata_translations?.[locale]?.title?.trim();
+	return localized || episode.title;
+}
+
+export function getLocalizedEpisodeOverview(
+	episode: LocalizableEpisode,
+	locale: Locale = getLocale()
+): string {
+	const localized = episode.metadata_translations?.[locale]?.overview?.trim();
+	if (localized) return localized;
+	return episode.overview ?? '';
+}
+
+export function hasLocalizedSeasonMetadata(
+	season: LocalizableSeason & { episodes?: LocalizableEpisode[] },
+	locale: Locale = getLocale()
+): boolean {
+	if (locale === 'en') return true;
+	if (!season.metadata_translations?.[locale]) return false;
+	return (season.episodes ?? []).every((episode) =>
+		Boolean(episode.metadata_translations?.[locale])
+	);
+}
+
+export function hasLocalizedShowMetadata(
+	show: LocalizableShowMetadata,
+	locale: Locale = getLocale()
+): boolean {
+	if (!hasLocalizedMedia(show, locale)) return false;
+	return (show.seasons ?? []).every((season) => hasLocalizedSeasonMetadata(season, locale));
+}
+
+export function hasLocalizedMedia(media: LocalizableMedia, locale: Locale = getLocale()): boolean {
+	const translations = media.metadata_translations ?? {};
+	if (Object.keys(translations).length === 0) {
+		// Legacy rows store only their English base metadata and poster.
+		return locale === 'en';
+	}
+	const translation = translations[locale];
+	return Boolean(translation && translation.name && translation.has_poster);
+}
+
+export function getLocalizedPosterStem(
+	media: { id?: string; metadata_translations?: Record<string, MediaTranslation> | null },
+	locale: Locale = getLocale()
+): string | null {
+	if (!media.id) return null;
+	const translations = media.metadata_translations ?? {};
+	for (const candidate of [locale, 'en']) {
+		if (translations[candidate]?.has_poster) {
+			return `${media.id}.${candidate}`;
+		}
+	}
+	// Backwards compatibility for rows created before localized posters existed.
+	return media.id;
+}
+
+export function getFullyQualifiedMediaName(media: LocalizableMedia): string {
+	let name = getLocalizedMediaName(media);
+	const year = getLocalizedMediaYear(media);
+	if (year != null) {
+		name += ' (' + year + ')';
 	}
 	return name;
 }
@@ -78,7 +236,7 @@ export async function handleOauth() {
 	if (!error && data?.authorization_url) {
 		window.location.href = data.authorization_url;
 	} else {
-		toast.error('Failed to initiate OAuth login.');
+		toast.error(t('auth.oauthFailed'));
 	}
 }
 
@@ -105,20 +263,22 @@ export function formatSecondsToOptimalUnit(seconds: number): string {
 }
 
 export function handleQueryNotificationToast(count: number = 0, query: string = '') {
-	if (count > 0 && query.length > 0)
-		toast.success(`Found ${count} ${count > 1 ? 'result' : 'results'} for search term "${query}".`);
-	else if (count == 0) toast.info(`No results found for "${query}".`);
+	if (count === 1 && query.length > 0) {
+		toast.success(t('search.foundOne', { query }));
+	} else if (count > 1 && query.length > 0) {
+		toast.success(t('search.foundMany', { count, query }));
+	} else if (count == 0) {
+		toast.info(t('search.noResults', { query }));
+	}
 }
 
 export function saveDirectoryPreview(media: Show | Movie, filePathSuffix: string = '') {
-	let path =
-		'/' +
-		getFullyQualifiedMediaName(media) +
-		' [' +
-		media.metadata_provider +
-		'id-' +
-		media.external_id +
-		']/';
+	// File paths always use the English base name so they do not change with the UI language.
+	let baseName = media.name;
+	if (media.year != null) {
+		baseName += ' (' + media.year + ')';
+	}
+	let path = '/' + baseName + ' [' + media.metadata_provider + 'id-' + media.external_id + ']/';
 	if ('seasons' in media) {
 		path += ' Season XX/SXXEXX' + (filePathSuffix === '' ? '' : ' - ' + filePathSuffix) + '.mkv';
 	} else {

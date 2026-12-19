@@ -1,43 +1,54 @@
 <script lang="ts">
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
+	import PageHeader from '$lib/components/page-header.svelte';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
-	import { ChevronDown, LoaderCircle } from 'lucide-svelte';
+	import { ChevronDown, LoaderCircle, Search, SlidersHorizontal } from 'lucide-svelte';
 	import * as Collapsible from '$lib/components/ui/collapsible/index.js';
 	import * as RadioGroup from '$lib/components/ui/radio-group/index.js';
 	import AddMediaCard from '$lib/components/add-media-card.svelte';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import client from '$lib/api';
 	import type { MetaDataProviderSearchResult } from '$lib/api/api';
 	import { handleQueryNotificationToast } from '$lib/utils.ts';
+	import { getMetadataLanguage, t } from '$lib/i18n.svelte';
 
-	let searchTerm: string = $state('');
+	let searchTerm: string = $state(page.url.searchParams.get('q') ?? '');
 	let metadataProvider: 'tmdb' | 'tvdb' = $state('tmdb');
 	let results: MetaDataProviderSearchResult[] | null = $state(null);
 	let isSearching: boolean = $state(false);
+	let searched = $state('');
 
 	onMount(() => {
-		search('');
+		search(searchTerm);
 	});
 
 	async function search(query: string) {
 		isSearching = true;
+		searched = query.trim();
 		try {
+			const language = getMetadataLanguage();
 			const { data } =
 				query.length > 0
 					? await client.GET('/api/v1/movies/search', {
 							params: {
 								query: {
 									query: query,
-									metadata_provider: metadataProvider
+									metadata_provider: metadataProvider,
+									language
 								}
 							}
 						})
-					: await client.GET('/api/v1/movies/recommended');
+					: await client.GET('/api/v1/movies/recommended', {
+							params: {
+								query: {
+									metadata_provider: metadataProvider,
+									language
+								}
+							}
+						});
 			if (data && data.length > 0) {
 				results = data as MetaDataProviderSearchResult[];
 			} else {
@@ -51,106 +62,124 @@
 </script>
 
 <svelte:head>
-	<title>Add Movie - MediaManager</title>
+	<title>{t('addMovie.pageTitle')}</title>
 	<meta content="Add a new movie to your MediaManager collection" name="description" />
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2">
-	<div class="flex items-center gap-2 px-4">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator class="mr-2 h-4" orientation="vertical" />
-		<Breadcrumb.Root>
-			<Breadcrumb.List>
-				<Breadcrumb.Item class="hidden md:block">
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>MediaManager</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>Home</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard/movies', {})}>Movies</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Page>Add a Movie</Breadcrumb.Page>
-				</Breadcrumb.Item>
-			</Breadcrumb.List>
-		</Breadcrumb.Root>
-	</div>
-</header>
+<PageHeader
+	crumbs={[
+		{ label: t('nav.home'), href: resolve('/dashboard', {}) },
+		{ label: t('nav.movies'), href: resolve('/dashboard/movies', {}) },
+		{ label: t('nav.addMovieCrumb') }
+	]}
+/>
 
-<main class="flex w-full max-w-[90vw] flex-1 flex-col items-center gap-4 p-4 pt-0">
-	<div class="grid w-full max-w-sm items-center gap-12">
-		<h1 class="scroll-m-20 text-center text-4xl font-extrabold tracking-tight lg:text-5xl">
-			Add a Movie
-		</h1>
-		<section>
-			<Label for="search-box">Movie Name</Label>
-			<Input
-				bind:value={searchTerm}
-				id="search-box"
-				placeholder="Movie Name"
-				type="text"
-				onkeydown={(e) => {
-					if (e.key === 'Enter' && !isSearching) {
-						search(searchTerm);
-					}
-				}}
-			/>
-			<p class="text-sm text-muted-foreground">Search for a Movie to add.</p>
-		</section>
-		<section>
-			<Collapsible.Root class="w-full space-y-1">
-				<Collapsible.Trigger>
-					<div class="flex items-center justify-between space-x-4 px-4">
-						<h4 class="text-sm font-semibold">Advanced Settings</h4>
-						<Button class="w-9 p-0" size="sm" variant="ghost">
-							<ChevronDown />
-							<span class="sr-only">Toggle</span>
-						</Button>
-					</div>
+<main class="page-shell">
+	<section
+		class="hero-panel mx-auto w-full max-w-3xl rounded-[1.5rem] border border-border/70 p-4 sm:p-8"
+	>
+		<div class="mx-auto max-w-xl space-y-2 text-center">
+			<h1 class="page-title">{t('addMovie.title')}</h1>
+			<p class="page-subtitle mx-auto">
+				{t('addMovie.subtitle')}
+			</p>
+		</div>
+
+		<form
+			class="mx-auto mt-5 flex max-w-xl flex-col gap-3 sm:mt-6"
+			onsubmit={(e) => {
+				e.preventDefault();
+				if (!isSearching) search(searchTerm);
+			}}
+		>
+			<Label class="sr-only" for="search-box">{t('addMovie.nameLabel')}</Label>
+			<div class="flex flex-col gap-2 sm:flex-row">
+				<div class="relative flex-1">
+					<Search
+						class="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+					/>
+					<Input
+						bind:value={searchTerm}
+						id="search-box"
+						class="h-11 rounded-full ps-11 text-base sm:h-12"
+						placeholder={t('addMovie.placeholder')}
+						type="search"
+						autocomplete="off"
+					/>
+				</div>
+				<Button
+					class="h-11 shrink-0 rounded-full px-5 sm:h-12 sm:px-6"
+					size="lg"
+					type="submit"
+					disabled={isSearching}
+				>
+					{#if isSearching}
+						<LoaderCircle class="animate-spin" />
+						{t('add.common.searching')}
+					{:else}
+						<Search />
+						{t('add.common.search')}
+					{/if}
+				</Button>
+			</div>
+
+			<Collapsible.Root class="mt-1">
+				<Collapsible.Trigger
+					class="group mx-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+				>
+					<SlidersHorizontal class="size-3.5" />
+					{t('add.common.advancedSettings')}
+					<ChevronDown
+						class="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[state=open]:rotate-180"
+					/>
 				</Collapsible.Trigger>
-				<Collapsible.Content class="space-y-1">
-					<Label for="metadata-provider-selector">Choose which Metadata Provider to query.</Label>
-					<RadioGroup.Root bind:value={metadataProvider} id="metadata-provider-selector">
-						<div class="flex items-center space-x-2">
-							<RadioGroup.Item id="option-one" value="tmdb" />
-							<Label for="option-one">TMDB (Recommended)</Label>
+				<Collapsible.Content>
+					<div class="pt-3">
+						<div class="rounded-xl border border-border/70 bg-surface-2/50 p-4 text-start">
+							<p class="mb-3 text-xs font-medium text-muted-foreground">
+								{t('add.common.chooseProvider')}
+							</p>
+							<RadioGroup.Root class="flex flex-wrap gap-x-6 gap-y-2" bind:value={metadataProvider}>
+								<div class="flex items-center gap-2">
+									<RadioGroup.Item id="provider-tmdb" value="tmdb" />
+									<Label for="provider-tmdb" class="font-normal"
+										>{t('add.common.tmdbRecommended')}</Label
+									>
+								</div>
+								<div class="flex items-center gap-2">
+									<RadioGroup.Item id="provider-tvdb" value="tvdb" />
+									<Label for="provider-tvdb" class="font-normal">{t('add.common.tvdb')}</Label>
+								</div>
+							</RadioGroup.Root>
 						</div>
-						<div class="flex items-center space-x-2">
-							<RadioGroup.Item id="option-two" value="tvdb" />
-							<Label for="option-two">TVDB</Label>
-						</div>
-					</RadioGroup.Root>
+					</div>
 				</Collapsible.Content>
 			</Collapsible.Root>
-		</section>
-		<section>
-			<Button onclick={() => search(searchTerm)} type="submit" disabled={isSearching}>
-				{#if isSearching}
-					<LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
-					<span class="animate-pulse">Searching...</span>
-				{:else}
-					Search
-				{/if}
-			</Button>
-		</section>
-	</div>
+		</form>
+	</section>
 
-	<Separator class="my-8" />
-
-	{#if results && results.length === 0}
-		<h3 class="mx-auto">No Movie found.</h3>
-	{:else if results}
-		<div
-			class="grid w-full auto-rows-min gap-4 sm:grid-cols-1
-		 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-		>
+	{#if results}
+		<div class="section-heading">
+			<h2>
+				{searched ? t('addMovie.resultsFor', { query: searched }) : t('addMovie.suggested')}
+			</h2>
+			<span class="telemetry text-muted-foreground"
+				>{t('add.common.found', { count: results.length })}</span
+			>
+		</div>
+		<div class="card-grid">
 			{#each results as result (result.external_id)}
 				<AddMediaCard {result} isShow={false} />
 			{/each}
+		</div>
+	{:else if !isSearching}
+		<div
+			class="mx-auto max-w-md rounded-2xl border border-dashed border-border px-6 py-10 text-center"
+		>
+			<p class="font-display text-lg font-semibold tracking-tight">{t('addMovie.noResults')}</p>
+			<p class="mt-1 text-sm text-muted-foreground">
+				{t('addMovie.noResultsDesc')}
+			</p>
 		</div>
 	{/if}
 </main>

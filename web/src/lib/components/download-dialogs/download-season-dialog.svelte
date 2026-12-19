@@ -32,14 +32,14 @@
 	let advancedMode: boolean = $derived(tabState === 'advanced');
 
 	const tableColumnHeadings = [
-		{ name: 'Size', id: 'size' },
-		{ name: 'Usenet', id: 'usenet' },
-		{ name: 'Seeders', id: 'seeders' },
-		{ name: 'Age', id: 'age' },
-		{ name: 'Score', id: 'score' },
-		{ name: 'Indexer', id: 'indexer' },
-		{ name: 'Indexer Flags', id: 'flags' },
-		{ name: 'Seasons', id: 'season' }
+		{ name: t('columns.size'), id: 'size' },
+		{ name: t('columns.usenet'), id: 'usenet' },
+		{ name: t('columns.seeders'), id: 'seeders' },
+		{ name: t('columns.age'), id: 'age' },
+		{ name: t('columns.score'), id: 'score' },
+		{ name: t('columns.indexer'), id: 'indexer' },
+		{ name: t('columns.flags'), id: 'flags' },
+		{ name: t('columns.seasons'), id: 'season' }
 	];
 
 	async function downloadTorrent(result_id: string) {
@@ -54,17 +54,21 @@
 			}
 		});
 		if (response.status === 409) {
-			const errorMessage = `There already is a Season File using the Filepath Suffix '${filePathSuffix}'. Try again with a different Filepath Suffix.`;
+			const errorMessage = t('dialogs.suffixConflictSeason', { suffix: filePathSuffix });
 			console.warn(errorMessage);
 			torrentsError = errorMessage;
 			if (dialogueState) toast.info(errorMessage);
 		} else if (!response.ok) {
-			const errorMessage = `Failed to download torrent for show ${show.id} and season ${selectedSeasonNumber}: ${response.statusText}`;
+			const errorMessage = t('dialogs.failedDownloadSeason', {
+				id: show.id ?? '',
+				season: selectedSeasonNumber,
+				status: response.statusText
+			});
 			console.error(errorMessage);
 			torrentsError = errorMessage;
 			toast.error(errorMessage);
 		} else {
-			toast.success('Torrent download started successfully!');
+			toast.success(t('dialogs.downloadStarted'));
 		}
 		await invalidateAll();
 	}
@@ -86,29 +90,30 @@
 			.then((data) => data?.data)
 			.finally(() => (isLoading = false));
 
-		toast.info('Searching for torrents...');
+		toast.info(t('dialogs.searchingTorrents'));
 
 		torrentsData = await torrentsPromise;
-		toast.info('Found ' + torrentsData?.length + ' torrents.');
+		toast.info(t('dialogs.foundTorrents', { count: torrentsData?.length ?? 0 }));
 	}
+	import { t } from '$lib/i18n.svelte';
 </script>
 
 <DownloadDialogWrapper
 	bind:open={dialogueState}
-	triggerText="Download Seasons"
-	title="Download a Season"
-	description="Search and download torrents for a specific season or season packs."
+	triggerText={t('dialogs.downloadSeasons')}
+	title={t('dialogs.downloadSeasonTitle')}
+	description={t('dialogs.downloadSeasonDesc')}
 >
 	<SearchTabs
 		bind:tabState
 		{isLoading}
 		bind:queryOverride
 		onSearch={search}
-		advancedModeHelpText="The custom query will override the default search string like 'The Simpsons Season 3'. Note that only Seasons which are listed in the 'Seasons' cell will be imported!"
+		advancedModeHelpText={t('dialogs.advancedQuerySeason')}
 	>
 		{#snippet basicModeContent()}
 			<Label for="season-number">
-				Enter a season number from 1 to {show.seasons.at(-1)?.number}
+				{t('dialogs.seasonNumberLabel', { max: show.seasons.at(-1)?.number ?? 1 })}
 			</Label>
 			<div class="flex w-full max-w-sm items-center space-x-2">
 				<Input
@@ -117,17 +122,19 @@
 					bind:value={selectedSeasonNumber}
 					max={show.seasons.at(-1)?.number}
 				/>
-				<Button disabled={isLoading} class="w-fit" onclick={search}>Search for Torrents</Button>
+				<Button disabled={isLoading} class="w-fit" onclick={search}
+					>{t('dialogs.searchTorrents')}</Button
+				>
 			</div>
 			<p class="text-sm text-muted-foreground">
-				Enter the season's number you want to search for. The first, usually 1, or the last season
-				number usually yield the most season packs. Note that only Seasons which are listed in the
-				"Seasons" cell will be imported!
+				{t('dialogs.seasonNumberHelp')}
 			</p>
 		{/snippet}
 	</SearchTabs>
 	{#if torrentsError}
-		<div class="my-2 w-full text-center text-red-500">An error occurred: {torrentsError}</div>
+		<div class="my-2 w-full text-center text-destructive">
+			{t('dialogs.errorOccurred', { error: torrentsError })}
+		</div>
 	{/if}
 	<TorrentTable {torrentsPromise} columns={tableColumnHeadings}>
 		{#snippet rowSnippet(torrent)}
@@ -156,7 +163,7 @@
 					{convertTorrentSeasonRangeToIntegerRange(torrent.season)}
 				{/if}
 			</Table.Cell>
-			<Table.Cell class="text-right">
+			<Table.Cell class="text-end">
 				<SelectFilePathSuffixDialog
 					bind:filePathSuffix
 					media={show}

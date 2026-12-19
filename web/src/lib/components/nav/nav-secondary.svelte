@@ -1,9 +1,14 @@
 <script lang="ts">
 	import * as Sidebar from '$lib/components/ui/sidebar';
 	import type { ComponentProps } from 'svelte';
-	import Sun from '@lucide/svelte/icons/sun';
-	import Moon from '@lucide/svelte/icons/moon';
-	import { toggleMode } from 'mode-watcher';
+	import { page } from '$app/state';
+	import { t } from '$lib/i18n.svelte';
+
+	function isRouteActive(url: string): boolean {
+		const path = page.url.pathname;
+		if (url.endsWith('/dashboard')) return path === url || path === `${url}/`;
+		return path === url || path.startsWith(`${url}/`);
+	}
 
 	let {
 		ref = $bindable(null),
@@ -11,7 +16,7 @@
 		...restProps
 	}: {
 		items: {
-			title: string;
+			titleKey: string;
 			url: string;
 			// This should be `Component` after @lucide/svelte updates types
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,30 +25,22 @@
 	} & ComponentProps<typeof Sidebar.Group> = $props();
 </script>
 
-<Sidebar.Group {...restProps} bind:ref>
+<Sidebar.Group
+	{...restProps}
+	bind:ref
+	class="mt-auto gap-1 border-t border-sidebar-border/70 px-2 py-3"
+>
+	<Sidebar.GroupLabel>{t('nav.general')}</Sidebar.GroupLabel>
 	<Sidebar.GroupContent>
 		<Sidebar.Menu>
-			<Sidebar.MenuItem>
-				<Sidebar.MenuButton size="sm">
-					{#snippet child({ props })}
-						<div onclick={() => toggleMode()} {...props}>
-							<Sun class="dark:hidden " />
-							<span class="dark:hidden">Switch to dark mode</span>
-							<Moon class="hidden dark:inline" />
-							<span class="hidden dark:inline">Switch to light mode</span>
-						</div>
-					{/snippet}
-				</Sidebar.MenuButton>
-			</Sidebar.MenuItem>
-
-			{#each items as item (item.title)}
+			{#each items as item (item.titleKey)}
 				<Sidebar.MenuItem>
-					<Sidebar.MenuButton size="sm">
+					<Sidebar.MenuButton size="sm" isActive={isRouteActive(item.url)}>
 						{#snippet child({ props })}
 							<!-- eslint-disable svelte/no-navigation-without-resolve -->
 							<a href={item.url} {...props}>
 								<item.icon />
-								<span>{item.title}</span>
+								<span>{t(item.titleKey)}</span>
 							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/snippet}

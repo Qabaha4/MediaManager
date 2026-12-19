@@ -5,6 +5,8 @@
 	import { isSemver, semverIsGreater } from '$lib/utils.ts';
 	import { resolve } from '$app/paths';
 	import AnimatedCard from '$lib/components/stats/animated-card.svelte';
+	import { ArrowUpCircle, Clapperboard, Download, ListVideo, ScanSearch, Tv } from 'lucide-svelte';
+	import { t } from '$lib/i18n.svelte';
 	let { showCount, moviesCount }: { showCount: number; moviesCount: number } = $props();
 	import { PUBLIC_VERSION } from '$env/static/public';
 
@@ -36,57 +38,91 @@
 	});
 </script>
 
-<div class="flex flex-wrap gap-2">
-	<div class="flex-auto">
-		<AnimatedCard title="TV Shows" footer="Total count of downloaded episodes" number={showCount}
+<div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+	<div class="min-w-0">
+		<AnimatedCard
+			title={t('stats.tvShows')}
+			footer={t('stats.showsFooter')}
+			number={showCount}
+			icon={Tv}
 		></AnimatedCard>
 	</div>
-	<div class="flex-auto">
+	<div class="min-w-0">
 		{#await episodeCount then episodes}
-			<AnimatedCard title="Episodes" footer="Total count of downloaded episodes" number={episodes}
+			<AnimatedCard
+				title={t('stats.episodes')}
+				footer={t('stats.episodesFooter')}
+				number={episodes}
+				icon={ListVideo}
 			></AnimatedCard>
 		{/await}
 	</div>
-	<div class="flex-auto">
-		<AnimatedCard title="Movies" footer="Total count of movies" number={moviesCount}></AnimatedCard>
+	<div class="min-w-0">
+		<AnimatedCard
+			title={t('stats.movies')}
+			footer={t('stats.moviesFooter')}
+			number={moviesCount}
+			icon={Clapperboard}
+		></AnimatedCard>
 	</div>
-	<div class="flex-auto">
+	<div class="min-w-0">
 		{#await torrentCount then torrent}
-			<AnimatedCard title="Torrents" footer="Total count of torrents/NZBs" number={torrent}
+			<AnimatedCard
+				title={t('stats.torrents')}
+				footer={t('stats.torrentsFooter')}
+				number={torrent}
+				icon={Download}
 			></AnimatedCard>
 		{/await}
 	</div>
 	{#if importablesShows().length > 0}
-		<div class="flex-auto">
-			<Card title="Detected TV shows!" footer="Count of detected TV shows ready to import">
-				<a rel="external" target="_blank" href={resolve('/dashboard/tv/', {})} class="underline">
+		<div class="min-w-0">
+			<Card
+				title={t('stats.detectedShows')}
+				footer={t('stats.readyToImport')}
+				icon={ScanSearch}
+			>
+				<a
+					rel="external"
+					target="_blank"
+					href={resolve('/dashboard/tv/', {})}
+					class="text-brand hover:underline"
+				>
 					{importablesShows().length}
 				</a>
 			</Card>
 		</div>
 	{/if}
 	{#if importablesMovies().length > 0}
-		<div class="flex-auto">
-			<Card title="Detected movies!" footer="Count of detected movies ready to import">
+		<div class="min-w-0">
+			<Card
+				title={t('stats.detectedMovies')}
+				footer={t('stats.readyToImport')}
+				icon={ScanSearch}
+			>
 				<a
 					rel="external"
 					target="_blank"
 					href={resolve('/dashboard/movies/', {})}
-					class="underline"
+					class="text-brand hover:underline"
 				>
 					{importablesMovies().length}
 				</a>
 			</Card>
 		</div>
 	{/if}
-	<div class="flex-auto">
+	<div class="min-w-0">
 		{#if semverIsGreater(newestVersion ?? '', installedVersion ?? '') || !isSemver(installedVersion ?? '')}
-			<Card title="New version available!" footer="A new version of MediaManager is available!">
+			<Card
+				title={t('stats.newVersion')}
+				footer={t('stats.newVersionFooter')}
+				icon={ArrowUpCircle}
+			>
 				<a
 					rel="external"
 					target="_blank"
 					href={releaseUrl ?? 'https://github.com/maxdorninger/MediaManager/releases'}
-					class="underline"
+					class="text-brand hover:underline"
 				>
 					{isSemver(installedVersion ?? '') ? 'v' : ''}{installedVersion} → v{newestVersion}
 				</a>

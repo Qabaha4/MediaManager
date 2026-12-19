@@ -15,7 +15,7 @@
 <RadioGroupPrimitive.Item
 	bind:ref
 	class={cn(
-		'aspect-square size-4 rounded-full border border-primary text-primary shadow focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+		'bg-surface-2/70 border-input aspect-square size-4 rounded-full border shadow-[inset_0_1px_2px_oklch(0_0_0/0.1)] transition-[background-color,border-color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary',
 		className
 	)}
 	{...restProps}

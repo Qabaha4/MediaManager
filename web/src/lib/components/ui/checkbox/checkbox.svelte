@@ -15,7 +15,7 @@
 
 <CheckboxPrimitive.Root
 	class={cn(
-		'peer box-content size-4 shrink-0 rounded-sm border border-primary shadow focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground',
+		'peer bg-surface-2/70 border-input size-4.5 shrink-0 rounded-[0.3rem] border shadow-[inset_0_1px_2px_oklch(0_0_0/0.1)] transition-[background-color,border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:text-primary-foreground',
 		className
 	)}
 	bind:checked

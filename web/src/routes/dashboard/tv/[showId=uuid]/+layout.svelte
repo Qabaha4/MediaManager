@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import { t } from '$lib/i18n.svelte';
 
 	let { data, children }: LayoutProps = $props();
 
@@ -8,9 +9,9 @@
 </script>
 
 {#if fetchError}
-	<p>Error loading show: {fetchError}</p>
+	<p>{t('details.errorLoadingShow', { error: fetchError })}</p>
 {:else if showData}
 	{@render children()}
 {:else}
-	<p>Loading show data...</p>
+	<p>{t('details.loadingShow')}</p>
 {/if}

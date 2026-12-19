@@ -28,14 +28,14 @@
 	let isLoading: boolean = $state(false);
 
 	const tableColumnHeadings = [
-		{ name: 'Size', id: 'size' },
-		{ name: 'Usenet', id: 'usenet' },
-		{ name: 'Seeders', id: 'seeders' },
-		{ name: 'Age', id: 'age' },
-		{ name: 'Score', id: 'score' },
-		{ name: 'Indexer', id: 'indexer' },
-		{ name: 'Indexer Flags', id: 'flags' },
-		{ name: 'Seasons', id: 'season' }
+		{ name: t('columns.size'), id: 'size' },
+		{ name: t('columns.usenet'), id: 'usenet' },
+		{ name: t('columns.seeders'), id: 'seeders' },
+		{ name: t('columns.age'), id: 'age' },
+		{ name: t('columns.score'), id: 'score' },
+		{ name: t('columns.indexer'), id: 'indexer' },
+		{ name: t('columns.flags'), id: 'flags' },
+		{ name: t('columns.seasons'), id: 'season' }
 	];
 
 	async function downloadTorrent(result_id: string) {
@@ -52,15 +52,18 @@
 		});
 
 		if (response.status === 409) {
-			const errorMessage = `Filepath Suffix '${filePathSuffix}' already exists.`;
+			const errorMessage = t('dialogs.suffixConflictShow', { suffix: filePathSuffix });
 			torrentsError = errorMessage;
 			toast.error(errorMessage);
 		} else if (!response.ok) {
-			const errorMessage = `Failed to download torrent: ${response.statusText}`;
+			const errorMessage = t('dialogs.failedDownloadShow', {
+				id: show.id ?? '',
+				status: response.statusText
+			});
 			torrentsError = errorMessage;
 			toast.error(errorMessage);
 		} else {
-			toast.success('Torrent download started successfully!');
+			toast.success(t('dialogs.downloadStarted'));
 		}
 
 		await invalidateAll();
@@ -82,14 +85,14 @@
 
 	async function search() {
 		if (!selectedSeasonNumbers || selectedSeasonNumbers.length === 0) {
-			toast.error('No seasons selected.');
+			toast.error(t('dialogs.noSeasonsSelected'));
 			return;
 		}
 
 		isLoading = true;
 		torrentsError = null;
 
-		toast.info(`Searching torrents for seasons: ${selectedSeasonNumbers.join(', ')}`);
+		toast.info(t('dialogs.searchingSeasons', { seasons: selectedSeasonNumbers.join(', ') }));
 
 		torrentsPromise = Promise.all(
 			selectedSeasonNumbers.map((seasonNumber) =>
@@ -113,21 +116,22 @@
 			await torrentsPromise;
 		} catch (error: any) {
 			console.error(error);
-			torrentsError = error.message || 'An error occurred while searching for torrents.';
-			toast.error(torrentsError);
+			torrentsError = error.message || t('dialogs.searchFailed');
+			toast.error(torrentsError ?? t('dialogs.searchFailed'));
 		}
 	}
+	import { t } from '$lib/i18n.svelte';
 </script>
 
 <DownloadDialogWrapper
 	bind:open={dialogueState}
 	{triggerText}
-	title="Download Selected Seasons"
-	description="Search and download torrents for the selected seasons."
+	title={t('dialogs.downloadSelectedSeasonsTitle')}
+	description={t('dialogs.downloadSelectedSeasonsDesc')}
 >
 	<div class="flex flex-col gap-3">
 		<p class="text-sm text-muted-foreground">
-			Selected seasons:
+			{t('dialogs.selectedSeasons')}
 			<strong>
 				{selectedSeasonNumbers.length > 0
 					? selectedSeasonNumbers
@@ -135,7 +139,7 @@
 							.sort((a, b) => a - b)
 							.map((n) => `S${String(n).padStart(2, '0')}`)
 							.join(', ')
-					: 'None'}
+					: t('dialogs.none')}
 			</strong>
 		</p>
 
@@ -144,13 +148,13 @@
 			disabled={isLoading || selectedSeasonNumbers.length === 0}
 			onclick={search}
 		>
-			Search Torrents
+			{t('dialogs.searchTorrents')}
 		</Button>
 	</div>
 
 	{#if torrentsError}
-		<div class="my-2 w-full text-center text-red-500">
-			An error occurred: {torrentsError}
+		<div class="my-2 w-full text-center text-destructive">
+			{t('dialogs.errorOccurred', { error: torrentsError })}
 		</div>
 	{/if}
 
@@ -177,7 +181,7 @@
 			<Table.Cell>
 				{torrent.season ?? '-'}
 			</Table.Cell>
-			<Table.Cell class="text-right">
+			<Table.Cell class="text-end">
 				<SelectFilePathSuffixDialog
 					bind:filePathSuffix
 					media={show}

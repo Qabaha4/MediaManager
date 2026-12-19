@@ -14,7 +14,7 @@
 <tr
 	bind:this={ref}
 	class={cn(
-		'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
+		'border-border/70 hover:bg-muted/40 border-b transition-colors data-[state=selected]:bg-muted',
 		className
 	)}
 	{...restProps}

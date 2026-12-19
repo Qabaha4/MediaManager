@@ -1,9 +1,12 @@
 <script lang="ts">
+	import PageHeading from '$lib/components/page-heading.svelte';
+	import PushSubscribe from '$lib/components/push-subscribe.svelte';
+	import PageHeader from '$lib/components/page-header.svelte';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Separator } from '$lib/components/ui/separator';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
+	import { Check, ChevronRight, Mail } from 'lucide-svelte';
+	import ActionIconButton from '$lib/components/action-icon-button.svelte';
+	import { t } from '$lib/i18n.svelte';
 
 	import client from '$lib/api';
 	import type { Notification } from '$lib/api/api';
@@ -89,176 +92,122 @@
 </script>
 
 <svelte:head>
-	<title>Notifications - MediaManager</title>
+	<title>{t('notifications.pageTitle')}</title>
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2">
-	<div class="flex items-center gap-2 px-4">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator class="mr-2 h-4" orientation="vertical" />
-		<Breadcrumb.Root>
-			<Breadcrumb.List>
-				<Breadcrumb.Item class="hidden md:block">
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>MediaManager</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>Home</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Page>Notifications</Breadcrumb.Page>
-				</Breadcrumb.Item>
-			</Breadcrumb.List>
-		</Breadcrumb.Root>
-	</div>
-</header>
+<PageHeader
+	crumbs={[
+		{ label: t('nav.home'), href: resolve('/dashboard', {}) },
+		{ label: t('notifications.title') }
+	]}
+/>
 
-<main class="container mx-auto px-4 py-8">
-	<div class="mb-6 flex items-center justify-between">
-		<h1 class="text-3xl font-bold text-gray-900 dark:text-white">Notifications</h1>
+<main class="page-shell">
+	<PageHeading title={t('notifications.title')} subtitle={t('notifications.subtitle')}>
 		{#if unreadNotifications.length > 0}
-			<Button onclick={() => markAllAsRead()} disabled={markingAllAsRead} class="flex items-center">
+			<Button onclick={() => markAllAsRead()} disabled={markingAllAsRead}>
 				{#if markingAllAsRead}
-					<div class="h-4 w-4 animate-spin rounded-full border-b-2 border-white"></div>
+					<div class="size-4 animate-spin rounded-full border-b-2 border-primary-foreground"></div>
 				{/if}
-				Mark All as Read
+				{t('notifications.markAllRead')}
 			</Button>
 		{/if}
-	</div>
+		<PushSubscribe />
+	</PageHeading>
 
 	{#if loading}
 		<div class="flex items-center justify-center py-12">
-			<div class="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600"></div>
+			<div class="size-8 animate-spin rounded-full border-b-2 border-brand"></div>
 		</div>
 	{:else}
-		<!-- Unread Notifications -->
-		<div class="mb-8">
-			<div class="mb-4 flex items-center gap-2">
-				<h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-					Unread Notifications
-					{#if unreadNotifications.length > 0}:
-						{unreadNotifications.length}
-					{/if}
-				</h2>
-			</div>
-
-			{#if unreadNotifications.length === 0}
-				<div
-					class="rounded-lg border border-green-200 bg-green-50 p-6 text-center dark:border-green-800 dark:bg-green-900/20"
+		<section class="space-y-3">
+			<div class="section-heading">
+				<h2>{t('notifications.unread')}</h2>
+				<span class="telemetry text-muted-foreground"
+					>{t('notifications.pending', { count: unreadNotifications.length })}</span
 				>
-					<p class="font-medium text-green-800 dark:text-green-200">All caught up!</p>
-					<p class="text-sm text-green-600 dark:text-green-400">No unread notifications</p>
+			</div>
+			{#if unreadNotifications.length === 0}
+				<div class="rounded-2xl border border-success/20 bg-success/10 p-6 text-center">
+					<p class="font-semibold text-success">{t('notifications.allCaughtUp')}</p>
+					<p class="mt-1 text-sm text-muted-foreground">{t('notifications.noUnread')}</p>
 				</div>
 			{:else}
 				<div class="space-y-3">
 					{#each unreadNotifications as notification (notification.id)}
-						<div
-							class="rounded-lg border border-blue-200 bg-blue-50 p-4 shadow-sm dark:border-blue-800 dark:bg-blue-900/20"
+						<article
+							class="flex items-start justify-between gap-4 rounded-2xl border border-brand/35 bg-card p-4 shadow-[0_16px_36px_-26px_oklch(0_0_0/0.55)]"
 						>
-							<div class="flex items-start justify-between gap-4">
-								<div class="flex flex-1 items-start gap-3">
-									<div class="flex-1">
-										<p class="font-medium text-gray-900 dark:text-white">
-											{notification.message}
-										</p>
-										<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-											{new Date(notification.timestamp ?? 0).toLocaleDateString()}
-										</p>
-									</div>
-								</div>
-								<div class="flex items-center gap-2">
-									<Button
-										onclick={() => markAsRead(notification.id ?? '')}
-										class="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-100 dark:hover:bg-blue-800"
-										title="Mark as read"
-										variant="outline"
-									>
-										<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												stroke-width="2"
-												d="M5 13l4 4L19 7"
-											></path>
-										</svg>
-									</Button>
+							<div class="flex min-w-0 flex-1 items-start gap-3">
+								<span class="mt-1.5 size-2 shrink-0 rounded-full bg-brand" aria-hidden="true"
+								></span>
+								<div class="min-w-0">
+									<p class="text-sm leading-relaxed font-medium text-foreground">
+										{notification.message}
+									</p>
+									<p class="telemetry mt-1.5 text-muted-foreground">
+										{new Date(notification.timestamp ?? 0).toLocaleDateString()}
+									</p>
 								</div>
 							</div>
-						</div>
+							<ActionIconButton
+								label={t('notifications.markRead')}
+								onclick={() => markAsRead(notification.id ?? '')}
+								variant="outline"
+							>
+								<Check class="size-4" />
+							</ActionIconButton>
+						</article>
 					{/each}
 				</div>
 			{/if}
-		</div>
+		</section>
 
-		<!-- Read Notifications Toggle -->
-		<div class="mb-4">
-			<button
-				on:click={() => (showRead = !showRead)}
-				class="flex items-center gap-2 text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+		<div>
+			<Button
+				variant="ghost"
+				size="sm"
+				class="gap-1 text-muted-foreground hover:text-foreground"
+				onclick={() => (showRead = !showRead)}
+				aria-expanded={showRead}
 			>
-				<svg
-					class="h-4 w-4 transition-transform {showRead ? 'rotate-90' : ''}"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"
-					></path>
-				</svg>
-				<span>Read Notifications ({readNotifications.length})</span>
-			</button>
+				<ChevronRight class="transition-transform {showRead ? 'rotate-90' : ''}" />
+				<span>{t('notifications.readSection', { count: readNotifications.length })}</span>
+			</Button>
 		</div>
 
-		<!-- Read Notifications -->
 		{#if showRead}
-			<div>
+			<section class="space-y-3">
 				{#if readNotifications.length === 0}
-					<div
-						class="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-800"
-					>
-						<p class="text-gray-500 dark:text-gray-400">No read notifications</p>
+					<div class="rounded-2xl border border-dashed border-border p-6 text-center">
+						<p class="text-sm text-muted-foreground">{t('notifications.noRead')}</p>
 					</div>
 				{:else}
 					<div class="space-y-3">
 						{#each readNotifications as notification (notification.id)}
-							<div
-								class="rounded-lg border border-gray-200 bg-white p-4 opacity-75 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+							<article
+								class="flex items-start justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 p-4"
 							>
-								<div class="flex items-start justify-between gap-4">
-									<div class="flex flex-1 items-start gap-3">
-										<div class="flex-1">
-											<p class="text-gray-700 dark:text-gray-300">
-												{notification.message}
-											</p>
-											<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-												{new Date(notification.timestamp ?? 0).toLocaleDateString()}
-											</p>
-										</div>
-									</div>
-									<div class="flex items-center gap-2">
-										<Button
-											onclick={() => markAsUnread(notification.id ?? '')}
-											class="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-100 dark:hover:bg-blue-800"
-											title="Mark as unread"
-											variant="outline"
-										>
-											<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path
-													stroke-linecap="round"
-													stroke-linejoin="round"
-													stroke-width="2"
-													d="M3 8l7.89 7.89a2 2 0 002.83 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-												></path>
-											</svg>
-										</Button>
-									</div>
+								<div class="min-w-0 flex-1">
+									<p class="text-sm leading-relaxed text-muted-foreground">
+										{notification.message}
+									</p>
+									<p class="telemetry mt-1.5 text-muted-foreground">
+										{new Date(notification.timestamp ?? 0).toLocaleDateString()}
+									</p>
 								</div>
-							</div>
+								<ActionIconButton
+									label={t('notifications.markUnread')}
+									onclick={() => markAsUnread(notification.id ?? '')}
+									variant="outline"
+								>
+									<Mail class="size-4" />
+								</ActionIconButton>
+							</article>
 						{/each}
 					</div>
 				{/if}
-			</div>
+			</section>
 		{/if}
 	{/if}
 </main>

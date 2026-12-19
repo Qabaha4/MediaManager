@@ -19,23 +19,24 @@
 		callback();
 		dialogOpen = false;
 	}
+	import { t } from '$lib/i18n.svelte';
 </script>
 
 <Dialog.Root bind:open={dialogOpen}>
 	<Dialog.Trigger>
-		<Button class="w-full" onclick={() => (dialogOpen = true)}>Download</Button>
+		<Button class="w-full" onclick={() => (dialogOpen = true)}>{t('dialogs.download')}</Button>
 	</Dialog.Trigger>
-	<Dialog.Content class="w-full max-w-[600px] rounded-lg p-6 shadow-lg">
+	<Dialog.Content class="max-w-[600px]">
 		<Dialog.Header>
-			<Dialog.Title class="mb-1 text-xl font-semibold">Set File Path Suffix</Dialog.Title>
+			<Dialog.Title class="mb-1 text-xl font-semibold">{t('dialogs.setSuffixTitle')}</Dialog.Title>
 			<Dialog.Description class="mb-4 text-sm">
-				Set the filepath suffix for downloaded files of the torrent.
+				{t('dialogs.setSuffixDesc')}
 			</Dialog.Description>
 		</Dialog.Header>
 		<FilePathSuffixSelector bind:filePathSuffix {media} />
 		<div class="mt-8 flex justify-between gap-2">
-			<Button onclick={() => (dialogOpen = false)} variant="secondary">Cancel</Button>
-			<Button onclick={() => onDownload()}>Download Torrent</Button>
+			<Button onclick={() => (dialogOpen = false)} variant="secondary">{t('common.cancel')}</Button>
+			<Button onclick={() => onDownload()}>{t('dialogs.downloadTorrent')}</Button>
 		</div>
 	</Dialog.Content>
 </Dialog.Root>

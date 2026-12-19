@@ -3,7 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<link href="%sveltekit.assets%/favicon.ico" rel="icon" />
-		<meta content="width=device-width, initial-scale=1" name="viewport" />
+		<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+		<meta content="#16181d" media="(prefers-color-scheme: dark)" name="theme-color" />
+		<meta content="#f8f7f5" media="(prefers-color-scheme: light)" name="theme-color" />
+		<meta content="yes" name="mobile-web-app-capable" />
+		<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style" />
+		<meta content="MediaManager" name="apple-mobile-web-app-title" />
+		<link href="%sveltekit.assets%/manifest.webmanifest" rel="manifest" />
+		<link href="%sveltekit.assets%/apple-touch-icon.png" rel="apple-touch-icon" />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

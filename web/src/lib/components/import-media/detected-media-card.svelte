@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card/index.js';
+	import { t } from '$lib/i18n.svelte';
 
 	let {
 		directory,
@@ -12,15 +13,18 @@
 	} = $props();
 </script>
 
-<Card.Root class="col-span-full flex h-full flex-col overflow-x-hidden sm:col-span-1">
+<Card.Root class="flex h-full flex-col overflow-hidden">
 	<Card.Header>
-		<Card.Title class="flex h-12 items-center leading-tight">
-			An importable {isTv ? 'TV show' : 'movie'} was detected!
+		<Card.Description class="flex items-center gap-2 text-xs font-semibold text-primary">
+			{t('importMedia.ready')}
+		</Card.Description>
+		<Card.Title class="text-lg leading-tight">
+			{isTv ? t('importMedia.detectedTv') : t('importMedia.detectedMovie')}
 		</Card.Title>
 		<Card.Description>
-			The detected {isTv ? 'TV show' : 'movie'} is in this directory:
+			{t('importMedia.foundIn')}
 			<code
-				class="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold"
+				class="telemetry rounded-md bg-muted px-1.5 py-0.5 font-medium break-all text-foreground"
 			>
 				{directory}
 			</code>

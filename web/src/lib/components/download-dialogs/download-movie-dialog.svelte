@@ -26,11 +26,11 @@
 	let advancedMode: boolean = $derived(tabState === 'advanced');
 
 	const tableColumnHeadings = [
-		{ name: 'Size', id: 'size' },
-		{ name: 'Seeders', id: 'seeders' },
-		{ name: 'Score', id: 'score' },
-		{ name: 'Indexer', id: 'indexer' },
-		{ name: 'Indexer Flags', id: 'flags' }
+		{ name: t('columns.size'), id: 'size' },
+		{ name: t('columns.seeders'), id: 'seeders' },
+		{ name: t('columns.score'), id: 'score' },
+		{ name: t('columns.indexer'), id: 'indexer' },
+		{ name: t('columns.flags'), id: 'flags' }
 	];
 
 	async function downloadTorrent(result_id: string) {
@@ -47,18 +47,21 @@
 			}
 		});
 		if (response.status === 409) {
-			const errorMessage = `There already is a Movie File using the Filepath Suffix '${filePathSuffix}'. Try again with a different Filepath Suffix.`;
+			const errorMessage = t('dialogs.suffixConflictMovie', { suffix: filePathSuffix });
 			console.warn(errorMessage);
 			torrentsError = errorMessage;
 			if (dialogueState) toast.info(errorMessage);
 		} else if (!response.ok) {
-			const errorMessage = `Failed to download torrent for movie ${movie.id}: ${response.statusText}`;
+			const errorMessage = t('dialogs.failedDownloadMovie', {
+				id: movie.id ?? '',
+				status: response.statusText
+			});
 			console.error(errorMessage);
 			torrentsError = errorMessage;
 			toast.error(errorMessage);
 		} else {
 			console.log('Downloading torrent:', data);
-			toast.success('Torrent download started successfully!');
+			toast.success(t('dialogs.downloadStarted'));
 		}
 		await invalidateAll();
 	}
@@ -80,32 +83,37 @@
 			})
 			.then((data) => data?.data)
 			.finally(() => (isLoading = false));
-		toast.info('Searching for torrents...');
+		toast.info(t('dialogs.searchingTorrents'));
 
 		torrentsData = await torrentsPromise;
-		toast.info('Found ' + torrentsData?.length + ' torrents.');
+		toast.info(t('dialogs.foundTorrents', { count: torrentsData?.length ?? 0 }));
 	}
+	import { t } from '$lib/i18n.svelte';
 </script>
 
 <DownloadDialogWrapper
 	bind:open={dialogueState}
-	triggerText="Download Movie"
-	title="Download a Movie"
-	description="Search and download torrents for a specific season or season packs."
+	triggerText={t('dialogs.downloadMovie')}
+	title={t('dialogs.downloadMovieTitle')}
+	description={t('dialogs.downloadMovieDesc')}
 >
 	<SearchTabs
 		bind:tabState
 		{isLoading}
 		bind:queryOverride
 		onSearch={search}
-		advancedModeHelpText="The custom query will override the default search string like 'A Minecraft Movie (2025)'."
+		advancedModeHelpText={t('dialogs.advancedQueryMovie')}
 	>
 		{#snippet basicModeContent()}
-			<Button disabled={isLoading} class="w-fit" onclick={search}>Search for Torrents</Button>
+			<Button disabled={isLoading} class="w-fit" onclick={search}
+				>{t('dialogs.searchTorrents')}</Button
+			>
 		{/snippet}
 	</SearchTabs>
 	{#if torrentsError}
-		<div class="my-2 w-full text-center text-red-500">An error occurred: {torrentsError}</div>
+		<div class="my-2 w-full text-center text-destructive">
+			{t('dialogs.errorOccurred', { error: torrentsError })}
+		</div>
 	{/if}
 	<TorrentTable {torrentsPromise} columns={tableColumnHeadings}>
 		{#snippet rowSnippet(torrent)}
@@ -113,13 +121,13 @@
 			<Table.Cell>{(torrent.size / 1024 / 1024 / 1024).toFixed(2)}GB</Table.Cell>
 			<Table.Cell>{torrent.seeders}</Table.Cell>
 			<Table.Cell>{torrent.score}</Table.Cell>
-			<Table.Cell>{torrent.indexer ?? 'Unknown'}</Table.Cell>
+			<Table.Cell>{torrent.indexer ?? t('dialogs.unknown')}</Table.Cell>
 			<Table.Cell>
 				{#each torrent.flags as flag (flag)}
 					<Badge variant="outline">{flag}</Badge>
 				{/each}
 			</Table.Cell>
-			<Table.Cell class="text-right">
+			<Table.Cell class="text-end">
 				<SelectFilePathSuffixDialog
 					media={movie}
 					bind:filePathSuffix

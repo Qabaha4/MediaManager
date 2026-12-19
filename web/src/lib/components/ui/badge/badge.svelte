@@ -1,15 +1,16 @@
 <script lang="ts" module>
 	import { type VariantProps, tv } from 'tailwind-variants';
 	export const badgeVariants = tv({
-		base: 'focus:ring-ring inline-flex select-none items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2',
+		base: 'focus:ring-ring inline-flex select-none items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-tight transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none',
 		variants: {
 			variant: {
-				default: 'bg-primary text-primary-foreground hover:bg-primary/80 border-transparent shadow',
+				default: 'bg-primary text-primary-foreground hover:bg-primary/85 border-transparent',
 				secondary:
-					'bg-secondary text-secondary-foreground hover:bg-secondary/80 border-transparent',
+					'bg-secondary text-secondary-foreground hover:bg-secondary/80 border-border/60',
 				destructive:
-					'bg-destructive text-destructive-foreground hover:bg-destructive/80 border-transparent shadow',
-				outline: 'text-foreground'
+					'bg-destructive text-destructive-foreground hover:bg-destructive/85 border-transparent',
+				success: 'bg-success/15 text-success border-success/30',
+				outline: 'text-foreground border-border bg-card/50'
 			}
 		},
 		defaultVariants: {

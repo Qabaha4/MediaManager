@@ -2,7 +2,8 @@
 	import {
 		convertTorrentSeasonRangeToIntegerRange,
 		convertTorrentEpisodeRangeToIntegerRange,
-		getTorrentQualityString,
+		getTorrentQualityLabel,
+		getTorrentStatusLabel,
 		getTorrentStatusString
 	} from '$lib/utils.js';
 	import CheckmarkX from '$lib/components/checkmark-x.svelte';
@@ -14,6 +15,9 @@
 	import { toast } from 'svelte-sonner';
 	import DeleteTorrentDialog from '$lib/components/torrents/delete-torrent-dialog.svelte';
 	import EditTorrentDialog from '$lib/components/torrents/edit-torrent-dialog.svelte';
+	import ActionIconButton from '$lib/components/action-icon-button.svelte';
+	import { RotateCcw } from 'lucide-svelte';
+	import { t } from '$lib/i18n.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	let {
@@ -40,30 +44,30 @@
 			}
 		});
 		if (error) {
-			toast.error(`Failed on retrying download: ${error}`);
+			toast.error(t('torrents.retryFailed', { error: String(error) }));
 		} else {
 			console.log(`Successfully retried download for torrent ${torrent.torrent_title}`);
-			toast.success('Trying to download torrent...');
+			toast.success(t('torrents.tryingDownload'));
 		}
 		await invalidateAll();
 	}
 </script>
 
 <Table.Root>
-	<Table.Caption>A list of all torrents.</Table.Caption>
+	<Table.Caption>{t('torrents.tableCaption')}</Table.Caption>
 	<Table.Header>
 		<Table.Row>
-			<Table.Head>Name</Table.Head>
+			<Table.Head>{t('torrents.name')}</Table.Head>
 			{#if isShow}
-				<Table.Head>Seasons</Table.Head>
-				<Table.Head>Episodes</Table.Head>
+				<Table.Head>{t('torrents.seasons')}</Table.Head>
+				<Table.Head>{t('torrents.episodes')}</Table.Head>
 			{/if}
-			<Table.Head>Download Status</Table.Head>
-			<Table.Head>Quality</Table.Head>
-			<Table.Head>File Path Suffix</Table.Head>
-			<Table.Head>Imported</Table.Head>
+			<Table.Head>{t('torrents.status')}</Table.Head>
+			<Table.Head>{t('torrents.quality')}</Table.Head>
+			<Table.Head>{t('torrents.filePathSuffix')}</Table.Head>
+			<Table.Head>{t('torrents.imported')}</Table.Head>
 			{#if user().is_superuser}
-				<Table.Head>Actions</Table.Head>
+				<Table.Head>{t('torrents.actions')}</Table.Head>
 			{/if}
 		</Table.Row>
 	</Table.Header>
@@ -98,10 +102,10 @@
 					</Table.Cell>
 				{/if}
 				<Table.Cell>
-					{getTorrentStatusString(torrent.status)}
+					{getTorrentStatusLabel(torrent.status)}
 				</Table.Cell>
 				<Table.Cell class="font-medium">
-					{getTorrentQualityString(torrent.quality)}
+					{getTorrentQualityLabel(torrent.quality)}
 				</Table.Cell>
 				<Table.Cell>
 					{torrent.file_path_suffix}
@@ -110,15 +114,24 @@
 					<CheckmarkX state={torrent.imported} />
 				</Table.Cell>
 				{#if user().is_superuser}
-					<Table.Cell class="flex flex-col justify-center gap-2 xl:flex-row">
-						{#if 'finished' !== getTorrentStatusString(torrent.status)}
-							<Button variant="secondary" onclick={() => retryTorrentDownload(torrent)}>
-								Retry Download
-							</Button>
-						{/if}
-						<DeleteTorrentDialog torrentName={torrent.torrent_title} torrentId={torrent.torrent_id!}
-						></DeleteTorrentDialog>
-						<EditTorrentDialog {torrent} />
+					<Table.Cell class="whitespace-nowrap">
+						<div class="flex flex-nowrap items-center justify-end gap-1.5">
+							{#if 'finished' !== getTorrentStatusString(torrent.status)}
+								<ActionIconButton
+									label={t('torrents.retryDownload')}
+									variant="secondary"
+									onclick={() => retryTorrentDownload(torrent)}
+								>
+									<RotateCcw />
+								</ActionIconButton>
+							{/if}
+							<DeleteTorrentDialog
+								torrentName={torrent.torrent_title}
+								torrentId={torrent.torrent_id!}
+								iconOnly
+							/>
+							<EditTorrentDialog {torrent} iconOnly />
+						</div>
 					</Table.Cell>
 				{/if}
 			</Table.Row>

@@ -26,14 +26,14 @@
 	let isLoading: boolean = $state(false);
 
 	const tableColumnHeadings = [
-		{ name: 'Size', id: 'size' },
-		{ name: 'Usenet', id: 'usenet' },
-		{ name: 'Seeders', id: 'seeders' },
-		{ name: 'Age', id: 'age' },
-		{ name: 'Score', id: 'score' },
-		{ name: 'Indexer', id: 'indexer' },
-		{ name: 'Indexer Flags', id: 'flags' },
-		{ name: 'Seasons', id: 'season' }
+		{ name: t('columns.size'), id: 'size' },
+		{ name: t('columns.usenet'), id: 'usenet' },
+		{ name: t('columns.seeders'), id: 'seeders' },
+		{ name: t('columns.age'), id: 'age' },
+		{ name: t('columns.score'), id: 'score' },
+		{ name: t('columns.indexer'), id: 'indexer' },
+		{ name: t('columns.flags'), id: 'flags' },
+		{ name: t('columns.seasons'), id: 'season' }
 	];
 
 	async function downloadTorrent(result_id: string) {
@@ -50,17 +50,20 @@
 		});
 
 		if (response.status === 409) {
-			const errorMessage = `There already is a File using the Filepath Suffix '${filePathSuffix}'. Try again with a different Filepath Suffix.`;
+			const errorMessage = t('dialogs.suffixConflictShow', { suffix: filePathSuffix });
 			console.warn(errorMessage);
 			torrentsError = errorMessage;
 			if (dialogueState) toast.info(errorMessage);
 		} else if (!response.ok) {
-			const errorMessage = `Failed to download torrent for show ${show.id}: ${response.statusText}`;
+			const errorMessage = t('dialogs.failedDownloadShow', {
+				id: show.id ?? '',
+				status: response.statusText
+			});
 			console.error(errorMessage);
 			torrentsError = errorMessage;
 			toast.error(errorMessage);
 		} else {
-			toast.success('Torrent download started successfully!');
+			toast.success(t('dialogs.downloadStarted'));
 		}
 
 		await invalidateAll();
@@ -68,7 +71,7 @@
 
 	async function search() {
 		if (!queryOverride || queryOverride.trim() === '') {
-			toast.error('Please enter a custom query.');
+			toast.error(t('dialogs.enterCustomQuery'));
 			return;
 		}
 
@@ -88,26 +91,27 @@
 			.then((data) => data?.data)
 			.finally(() => (isLoading = false));
 
-		toast.info('Searching for torrents...');
+		toast.info(t('dialogs.searchingTorrents'));
 
 		torrentsData = await torrentsPromise;
 
 		if (!torrentsData || torrentsData.length === 0) {
-			toast.info('No torrents found.');
+			toast.info(t('dialogs.noTorrentsFound'));
 		} else {
-			toast.success(`Found ${torrentsData.length} torrents.`);
+			toast.success(t('dialogs.foundTorrents', { count: torrentsData.length }));
 		}
 	}
+	import { t } from '$lib/i18n.svelte';
 </script>
 
 <DownloadDialogWrapper
 	bind:open={dialogueState}
-	triggerText="Custom Download"
-	title="Custom Torrent Download"
-	description="Search and download torrents using a fully custom query string."
+	triggerText={t('dialogs.customDownload')}
+	title={t('dialogs.customDownloadTitle')}
+	description={t('dialogs.customDownloadDesc')}
 >
 	<div class="grid w-full items-center gap-1.5">
-		<Label for="query-override">Enter a custom query</Label>
+		<Label for="query-override">{t('dialogs.customQueryLabel')}</Label>
 
 		<div class="flex w-full max-w-sm items-center space-x-2">
 			<Input
@@ -116,18 +120,17 @@
 				type="text"
 				placeholder={`e.g. ${getFullyQualifiedMediaName(show)} S01 1080p BluRay`}
 			/>
-			<Button disabled={isLoading} class="w-fit" onclick={search}>Search</Button>
+			<Button disabled={isLoading} class="w-fit" onclick={search}>{t('dialogs.search')}</Button>
 		</div>
 
 		<p class="text-sm text-muted-foreground">
-			The custom query completely overrides the default search logic. Make sure the torrent title
-			matches the episodes you want imported.
+			{t('dialogs.customQueryHelpShow')}
 		</p>
 	</div>
 
 	{#if torrentsError}
-		<div class="my-2 w-full text-center text-red-500">
-			An error occurred: {torrentsError}
+		<div class="my-2 w-full text-center text-destructive">
+			{t('dialogs.errorOccurred', { error: torrentsError })}
 		</div>
 	{/if}
 
@@ -141,7 +144,7 @@
 				{torrent.age ? formatSecondsToOptimalUnit(torrent.age) : torrent.usenet ? 'N/A' : ''}
 			</Table.Cell>
 			<Table.Cell>{torrent.score}</Table.Cell>
-			<Table.Cell>{torrent.indexer ?? 'unknown'}</Table.Cell>
+			<Table.Cell>{torrent.indexer ?? t('dialogs.unknown')}</Table.Cell>
 			<Table.Cell>
 				{#if torrent.flags}
 					{#each torrent.flags as flag (flag)}
@@ -152,7 +155,7 @@
 			<Table.Cell>
 				{torrent.season ?? '-'}
 			</Table.Cell>
-			<Table.Cell class="text-right">
+			<Table.Cell class="text-end">
 				<SelectFilePathSuffixDialog
 					bind:filePathSuffix
 					media={show}

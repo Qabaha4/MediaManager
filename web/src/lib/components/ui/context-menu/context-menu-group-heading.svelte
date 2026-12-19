@@ -14,6 +14,6 @@
 
 <ContextMenuPrimitive.GroupHeading
 	bind:ref
-	class={cn('px-2 py-1.5 text-sm font-semibold text-foreground', inset && 'pl-8', className)}
+	class={cn('px-2 py-1.5 text-sm font-semibold text-foreground', inset && 'ps-8', className)}
 	{...restProps}
 />

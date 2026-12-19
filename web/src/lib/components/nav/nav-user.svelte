@@ -10,6 +10,7 @@
 	import { handleLogout } from '$lib/utils.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { getDirection, t } from '$lib/i18n.svelte';
 	const sidebar = useSidebar();
 </script>
 
@@ -29,40 +30,40 @@
 								<UserRound />
 							</Avatar.Fallback>
 						</Avatar.Root>
-						<div class="grid flex-1 text-left text-sm leading-tight">
+						<div class="grid flex-1 text-start text-sm leading-tight">
 							<UserDetails />
 						</div>
-						<ChevronsUpDown class="ml-auto size-4" />
+						<ChevronsUpDown class="ms-auto size-4" />
 					</Sidebar.MenuButton>
 				{/snippet}
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content
 				align="end"
 				class="w-(--bits-dropdown-menu-anchor-width) min-w-56 rounded-lg"
-				side={sidebar.isMobile ? 'bottom' : 'right'}
+				side={sidebar.isMobile ? 'bottom' : getDirection() === 'rtl' ? 'left' : 'right'}
 				sideOffset={4}
 			>
 				<DropdownMenu.Label class="p-0 font-normal">
-					<div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+					<div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
 						<Avatar.Root class="h-8 w-8 rounded-lg">
 							<!--<Avatar.Image src={user.avatar} alt={user.name} />-->
 							<Avatar.Fallback class="rounded-lg">
 								<UserRound />
 							</Avatar.Fallback>
 						</Avatar.Root>
-						<div class="grid flex-1 text-left text-sm leading-tight">
+						<div class="grid flex-1 text-start text-sm leading-tight">
 							<UserDetails />
 						</div>
 					</div>
 				</DropdownMenu.Label>
 				<DropdownMenu.Separator />
 				<DropdownMenu.Item onclick={() => goto(resolve('/dashboard/settings#me', {}))}>
-					My Account
+					{t('nav.myAccount')}
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator />
 				<DropdownMenu.Item onclick={() => handleLogout()}>
 					<LogOut />
-					Log out
+					{t('nav.logout')}
 				</DropdownMenu.Item>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>

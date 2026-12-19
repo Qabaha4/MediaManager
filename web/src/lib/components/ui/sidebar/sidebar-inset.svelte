@@ -14,8 +14,8 @@
 <main
 	bind:this={ref}
 	class={cn(
-		'relative flex min-h-svh flex-1 flex-col bg-background',
-		'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2',
+		'relative flex min-h-svh min-w-0 flex-1 flex-col bg-background',
+		'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-[1.25rem] md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:border-border/70 md:peer-data-[variant=inset]:shadow-[inset_0_1px_0_oklch(1_0_0/0.04),0_28px_70px_-45px_oklch(0_0_0/0.7)] md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:overflow-clip',
 		className
 	)}
 	{...restProps}

@@ -13,7 +13,7 @@
 
 <div
 	bind:this={ref}
-	class={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)}
+	class={cn('flex flex-col space-y-1.5 text-center sm:text-start', className)}
 	{...restProps}
 >
 	{@render children?.()}

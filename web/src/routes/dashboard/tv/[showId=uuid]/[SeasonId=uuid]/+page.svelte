@@ -1,19 +1,72 @@
 <script lang="ts">
+	import PageHeader from '$lib/components/page-header.svelte';
 	import { page } from '$app/state';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
+	import { invalidateAll } from '$app/navigation';
 	import * as Table from '$lib/components/ui/table/index.js';
+	import { Button } from '$lib/components/ui/button/index.js';
 	import type { PublicEpisodeFile, Season, Show } from '$lib/api/api';
 	import CheckmarkX from '$lib/components/checkmark-x.svelte';
-	import { getFullyQualifiedMediaName, getTorrentQualityString } from '$lib/utils';
+	import {
+		getFullyQualifiedMediaName,
+		getLocalizedEpisodeOverview,
+		getLocalizedEpisodeTitle,
+		getLocalizedMediaName,
+		getLocalizedMediaOverview,
+		getLocalizedSeasonName,
+		getLocalizedSeasonOverview,
+		getTorrentQualityLabel,
+		hasLocalizedShowMetadata
+	} from '$lib/utils';
 	import MediaPicture from '$lib/components/media-picture.svelte';
 	import { resolve } from '$app/paths';
 	import * as Card from '$lib/components/ui/card/index.js';
+	import { ImageOff, Languages, LoaderCircle } from 'lucide-svelte';
+	import { toast } from 'svelte-sonner';
+	import client from '$lib/api';
+	import { getLocale, t } from '$lib/i18n.svelte';
 
 	let episodeFiles: PublicEpisodeFile[] = $derived(page.data.files);
 	let season: Season = $derived(page.data.season);
 	let show: Show = $derived(page.data.showData);
+
+	let loadingMetadata = $state(false);
+	let currentLocale = $derived(getLocale());
+	let languageName = $derived(
+		currentLocale === 'ar' ? t('nav.languageArabic') : t('nav.languageEnglish')
+	);
+	let displayName = $derived(getLocalizedSeasonName(season, currentLocale));
+	let displayOverview = $derived(getLocalizedSeasonOverview(season, currentLocale));
+	let canLoadMetadata = $derived(
+		show.metadata_provider === 'tmdb' && !hasLocalizedShowMetadata(show, currentLocale)
+	);
+
+	async function loadMetadataInCurrentLanguage() {
+		if (loadingMetadata || !show.id) return;
+		const language = currentLocale;
+		const targetLanguageName = languageName;
+		loadingMetadata = true;
+		try {
+			const { data, error } = await client.POST('/api/v1/tv/shows/{show_id}/metadata', {
+				params: {
+					path: { show_id: show.id },
+					query: {
+						language,
+						metadata_provider: show.metadata_provider as 'tmdb' | 'tvdb'
+					}
+				}
+			});
+			if (error || !data) {
+				toast.error(t('details.metadataUpdateFailed', { language: targetLanguageName }));
+				return;
+			}
+			toast.success(t('details.metadataUpdated', { language: targetLanguageName }));
+			await invalidateAll();
+		} catch {
+			toast.error(t('details.metadataUpdateFailed', { language: targetLanguageName }));
+		} finally {
+			loadingMetadata = false;
+		}
+	}
 
 	let episodeById = $derived(
 		Object.fromEntries(
@@ -32,149 +85,183 @@
 	/>
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2">
-	<div class="flex items-center gap-2 px-4">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator class="mr-2 h-4" orientation="vertical" />
-		<Breadcrumb.Root>
-			<Breadcrumb.List>
-				<Breadcrumb.Item class="hidden md:block">
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>MediaManager</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>Home</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard/tv', {})}>Shows</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard/tv/[showId]', { showId: show.id! })}>
-						{show.name}
-						{show.year == null ? '' : '(' + show.year + ')'}
-					</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Page>Season {season.number}</Breadcrumb.Page>
-				</Breadcrumb.Item>
-			</Breadcrumb.List>
-		</Breadcrumb.Root>
-	</div>
-</header>
-<h1 class="scroll-m-20 text-center text-4xl font-extrabold tracking-tight lg:text-5xl">
-	{getFullyQualifiedMediaName(show)} - Season {season.number}
-</h1>
-<main class="mx-auto flex w-full flex-1 flex-col gap-4 p-4 md:max-w-[80em]">
-	<div class="flex flex-col gap-4 md:flex-row md:items-stretch">
-		<div class="w-full overflow-hidden rounded-xl bg-muted/50 md:w-1/3 md:max-w-sm">
-			<MediaPicture media={show} />
-		</div>
-		<div class="h-full w-full flex-auto rounded-xl md:w-1/4">
-			<Card.Root class="h-full w-full">
-				<Card.Content class="flex flex-col gap-6">
-					<div>
-						<Card.Title class="mb-2 text-base">Series Overview</Card.Title>
-						<p class="text-justify text-sm leading-6 hyphens-auto text-muted-foreground">
-							{show.overview}
-						</p>
+<PageHeader
+	crumbs={[
+		{ label: t('nav.home'), href: resolve('/dashboard', {}) },
+		{ label: t('nav.tvShows'), href: resolve('/dashboard/tv', {}) },
+		{
+			label: getLocalizedMediaName(show),
+			href: resolve('/dashboard/tv/[showId]', { showId: show.id ?? '' })
+		},
+		{ label: t('details.seasonN', { number: season.number }) }
+	]}
+/>
+<main class="page-shell">
+	<div class="detail-hero-wrap">
+		<section class="hero-panel detail-hero">
+			<div class="detail-hero-poster">
+				{#if show.id}
+					<MediaPicture media={show} />
+				{:else}
+					<div
+						class="flex aspect-[2/3] w-full items-center justify-center bg-muted text-muted-foreground"
+					>
+						<ImageOff size={48} />
 					</div>
-					<div class="border-t border-border"></div>
-					<div>
-						<Card.Title class="mb-2 text-base">Season Overview</Card.Title>
-						<p class="text-justify text-sm leading-6 hyphens-auto text-muted-foreground">
-							{season.overview}
-						</p>
-					</div>
-				</Card.Content>
-			</Card.Root>
-		</div>
-		<div
-			class="flex h-full w-full flex-auto flex-col items-center justify-start gap-4 rounded-xl md:w-1/3 md:max-w-[40em]"
-		>
-			<Card.Root class="h-full w-full">
-				<Card.Header>
-					<Card.Title>Season Details</Card.Title>
-					<Card.Description>
-						A list of all downloaded/downloading versions of this season.
-					</Card.Description>
-				</Card.Header>
-				<Card.Content>
-					<Table.Root>
-						<Table.Caption
-							>A list of all downloaded/downloading versions of this season.</Table.Caption
+				{/if}
+			</div>
+
+			<div class="detail-hero-content space-y-4">
+				<a
+					href={resolve('/dashboard/tv/[showId]', { showId: show.id ?? '' })}
+					class="inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
+				>
+					← {getFullyQualifiedMediaName(show)}
+				</a>
+				<div class="flex flex-wrap items-center gap-2">
+					<span
+						class="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
+						>{t('details.seasonN', { number: season.number })}</span
+					>
+					<span class="telemetry text-muted-foreground">
+						{season.episodes.length}
+						{season.episodes.length === 1 ? t('details.episodeOne') : t('details.episodeMany')}
+					</span>
+				</div>
+				<h1 class="page-title">
+					{displayName || t('details.seasonN', { number: season.number })}
+				</h1>
+
+				{#if displayOverview}
+					<p class="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+						{displayOverview}
+					</p>
+				{/if}
+
+				{#if canLoadMetadata}
+					<div class="detail-hero-actions">
+						<Button
+							variant="outline"
+							size="sm"
+							class="rounded-full"
+							onclick={loadMetadataInCurrentLanguage}
+							disabled={loadingMetadata}
 						>
-						<Table.Header>
-							<Table.Row>
-								<Table.Head>Episode</Table.Head>
-								<Table.Head>Quality</Table.Head>
-								<Table.Head>File Path Suffix</Table.Head>
-								<Table.Head>Imported</Table.Head>
-							</Table.Row>
-						</Table.Header>
-						<Table.Body>
-							{#each episodeFiles as file (file)}
-								<Table.Row>
-									<Table.Cell class="w-[50px]">
-										{episodeById[file.episode_id] ?? 'E??'}
-									</Table.Cell>
-									<Table.Cell class="w-[50px]">
-										{getTorrentQualityString(file.quality)}
-									</Table.Cell>
-									<Table.Cell class="w-[100px]">
-										{file.file_path_suffix}
-									</Table.Cell>
-									<Table.Cell class="w-[10px] font-medium">
-										<CheckmarkX state={file.downloaded} />
-									</Table.Cell>
-								</Table.Row>
+							{#if loadingMetadata}
+								<LoaderCircle class="animate-spin" />
+								{t('details.loadingMetadata')}
 							{:else}
-								<Table.Row>
-									<Table.Cell colspan={4} class="text-center py-6 font-semibold">
-										You haven't downloaded episodes of this season yet.
-									</Table.Cell>
-								</Table.Row>
-							{/each}
-						</Table.Body>
-					</Table.Root>
-				</Card.Content>
-			</Card.Root>
-		</div>
+								<Languages />
+								{t('details.loadMetadataIn', { language: languageName })}
+							{/if}
+						</Button>
+					</div>
+				{/if}
+
+				{#if getLocalizedMediaOverview(show)}
+					<details class="group max-w-prose rounded-xl border border-border/70 bg-surface-2/40 p-4">
+						<summary
+							class="cursor-pointer text-xs font-semibold tracking-wide text-muted-foreground uppercase select-none hover:text-foreground"
+						>
+							{t('details.seriesOverview')}
+						</summary>
+						<p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+							{getLocalizedMediaOverview(show)}
+						</p>
+					</details>
+				{/if}
+			</div>
+		</section>
 	</div>
-	<div class="flex-1 rounded-xl">
-		<Card.Root class="w-full">
-			<Card.Header>
-				<Card.Title>Episodes</Card.Title>
-				<Card.Description
-					>A list of all episodes for {getFullyQualifiedMediaName(show)} Season {season.number}
-					.
-				</Card.Description>
-			</Card.Header>
-			<Card.Content class="w-full overflow-x-auto">
-				<Table.Root class="w-full table-fixed">
-					<Table.Caption>A list of all episodes.</Table.Caption>
-					<Table.Header>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>{t('details.episodesTitle')}</Card.Title>
+			<Card.Description>
+				{t('details.episodesDesc', {
+					name: getFullyQualifiedMediaName(show),
+					number: season.number
+				})}
+			</Card.Description>
+		</Card.Header>
+		<Card.Content class="w-full overflow-x-auto">
+			<Table.Root class="w-full">
+				<Table.Header>
+					<Table.Row>
+						<Table.Head class="w-[80px]">{t('details.episodeOne')}</Table.Head>
+						<Table.Head class="w-[200px]">{t('details.title')}</Table.Head>
+						<Table.Head>{t('common.overview')}</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{#each season.episodes as episode (episode.id)}
 						<Table.Row>
-							<Table.Head class="w-[80px]">Number</Table.Head>
-							<Table.Head class="w-[240px]">Title</Table.Head>
-							<Table.Head>Overview</Table.Head>
+							<Table.Cell class="telemetry w-[80px] font-medium text-primary">
+								E{String(episode.number).padStart(2, '0')}
+							</Table.Cell>
+							<Table.Cell class="min-w-[120px] font-medium"
+								>{getLocalizedEpisodeTitle(episode, currentLocale)}</Table.Cell
+							>
+							<Table.Cell class="max-w-md text-muted-foreground">
+								<p class="line-clamp-2 text-sm">
+									{getLocalizedEpisodeOverview(episode, currentLocale)}
+								</p>
+							</Table.Cell>
 						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each season.episodes as episode (episode.id)}
-							<Table.Row>
-								<Table.Cell class="w-[100px] font-medium"
-									>E{String(episode.number).padStart(2, '0')}</Table.Cell
-								>
-								<Table.Cell class="min-w-[50px]">{episode.title}</Table.Cell>
-								<Table.Cell class="truncate">{episode.overview}</Table.Cell>
-							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
-			</Card.Content>
-		</Card.Root>
-	</div>
+					{:else}
+						<Table.Row>
+							<Table.Cell colspan={3} class="text-muted-foreground py-6 text-center">
+								{t('details.noEpisodes')}
+							</Table.Cell>
+						</Table.Row>
+					{/each}
+				</Table.Body>
+			</Table.Root>
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root>
+		<Card.Header>
+			<Card.Title>{t('details.downloadedVersions')}</Card.Title>
+			<Card.Description>
+				{t('details.downloadedVersionsDesc')}
+			</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<Table.Root>
+				<Table.Header>
+					<Table.Row>
+						<Table.Head>{t('details.episodeOne')}</Table.Head>
+						<Table.Head>{t('details.quality')}</Table.Head>
+						<Table.Head>{t('details.filePathSuffix')}</Table.Head>
+						<Table.Head>{t('details.imported')}</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{#each episodeFiles as file (file)}
+						<Table.Row>
+							<Table.Cell class="telemetry w-[80px] font-medium">
+								{episodeById[file.episode_id] ?? 'E??'}
+							</Table.Cell>
+							<Table.Cell class="w-[80px]">
+								{getTorrentQualityLabel(file.quality)}
+							</Table.Cell>
+							<Table.Cell class="w-[120px]">
+								{file.file_path_suffix}
+							</Table.Cell>
+							<Table.Cell class="w-[60px] font-medium">
+								<CheckmarkX state={file.downloaded} />
+							</Table.Cell>
+						</Table.Row>
+					{:else}
+						<Table.Row>
+							<Table.Cell colspan={4} class="text-muted-foreground py-6 text-center">
+								{t('details.noDownloadedEpisodes')}
+							</Table.Cell>
+						</Table.Row>
+					{/each}
+				</Table.Body>
+			</Table.Root>
+		</Card.Content>
+	</Card.Root>
 </main>

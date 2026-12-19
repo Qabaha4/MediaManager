@@ -20,6 +20,6 @@
 <PaginationPrimitive.PrevButton
 	bind:ref
 	{...restProps}
-	class={cn(buttonVariants({ variant: 'ghost', className: 'gap-1 pl-2.5' }), className)}
+	class={cn(buttonVariants({ variant: 'ghost', className: 'gap-1 ps-2.5' }), className)}
 	children={children || Fallback}
 />

@@ -4,22 +4,25 @@
 	import { type VariantProps, tv } from 'tailwind-variants';
 
 	export const buttonVariants = tv({
-		base: 'focus-visible:ring-ring inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+		base: 'focus-visible:ring-brand/60 inline-flex cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-[0.65rem] text-sm font-semibold whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none active:scale-[0.975] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
 		variants: {
 			variant: {
-				default: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow',
-				destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm',
+				default:
+					'bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.28),0_8px_20px_-10px_var(--brand)] hover:brightness-105 hover:-translate-y-px active:translate-y-0',
+				destructive:
+					'bg-destructive text-destructive-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.22)] hover:brightness-110 hover:-translate-y-px active:translate-y-0',
 				outline:
-					'border-input bg-background hover:bg-accent hover:text-accent-foreground border shadow-sm',
-				secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm',
-				ghost: 'hover:bg-accent hover:text-accent-foreground',
+					'border border-border bg-card/60 text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.05)] hover:border-brand/50 hover:bg-accent hover:text-accent-foreground',
+				secondary:
+					'bg-secondary text-secondary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.06)] hover:bg-accent',
+				ghost: 'text-foreground/75 hover:bg-accent hover:text-accent-foreground',
 				link: 'text-primary underline-offset-4 hover:underline'
 			},
 			size: {
-				default: 'h-9 px-4 py-2',
-				sm: 'h-8 rounded-md px-3 text-xs',
-				lg: 'h-10 rounded-md px-8',
-				icon: 'h-9 w-9'
+				default: 'h-10 px-4',
+				sm: 'h-8 gap-1.5 rounded-lg px-3 text-xs',
+				lg: 'h-11 rounded-xl px-6 text-[0.95rem]',
+				icon: 'size-10'
 			}
 		},
 		defaultVariants: {

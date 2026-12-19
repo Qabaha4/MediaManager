@@ -1,8 +1,8 @@
 import { Collapsible as CollapsiblePrimitive } from 'bits-ui';
+import Content from './collapsible/collapsible-content.svelte';
 
 const Root: typeof CollapsiblePrimitive.Root = CollapsiblePrimitive.Root;
 const Trigger: typeof CollapsiblePrimitive.Trigger = CollapsiblePrimitive.Trigger;
-const Content: typeof CollapsiblePrimitive.Content = CollapsiblePrimitive.Content;
 
 export {
 	Root,

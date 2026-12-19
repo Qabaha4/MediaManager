@@ -7,6 +7,7 @@
 	import Share from '@lucide/svelte/icons/share';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { resolve } from '$app/paths';
+	import { getDirection } from '$lib/i18n.svelte';
 	let {
 		projects
 	}: {
@@ -46,7 +47,7 @@
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content
 						class="w-48"
-						side={sidebar.isMobile ? 'bottom' : 'right'}
+						side={sidebar.isMobile ? 'bottom' : getDirection() === 'rtl' ? 'left' : 'right'}
 						align={sidebar.isMobile ? 'end' : 'start'}
 					>
 						<DropdownMenu.Item>

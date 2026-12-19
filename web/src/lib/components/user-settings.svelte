@@ -6,6 +6,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import client from '$lib/api';
 	import { invalidateAll } from '$app/navigation';
+	import { t } from '$lib/i18n.svelte';
 
 	let newPassword: string = $state('');
 	let newEmail: string = $state('');
@@ -19,9 +20,9 @@
 			}
 		});
 		if (error) {
-			toast.error(`Failed to update user`);
+			toast.error(t('userSettings.updateFailed'));
 		} else {
-			toast.success(`Updated details successfully.`);
+			toast.success(t('userSettings.updated'));
 			dialogOpen = false;
 		}
 		newPassword = '';
@@ -33,42 +34,43 @@
 <Dialog.Root bind:open={dialogOpen}>
 	<Dialog.Trigger>
 		<Button class="w-full" onclick={() => (dialogOpen = true)} variant="outline">
-			Edit my details
+			{t('userSettings.editDetails')}
 		</Button>
 	</Dialog.Trigger>
-	<Dialog.Content class="w-full max-w-[600px] rounded-lg p-6 shadow-lg">
+	<Dialog.Content class="max-w-[600px]">
 		<Dialog.Header>
-			<Dialog.Title class="mb-1 text-xl font-semibold">Edit User Details</Dialog.Title>
+			<Dialog.Title class="mb-1 text-xl font-semibold">{t('userSettings.dialogTitle')}</Dialog.Title
+			>
 			<Dialog.Description class="mb-4 text-sm">
-				Change your email or password. Leave fields empty to not change them.
+				{t('userSettings.dialogDesc')}
 			</Dialog.Description>
 		</Dialog.Header>
 		<div class="space-y-6">
 			<!-- Email -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="email">Email</Label>
+				<Label class="mb-1 block text-sm font-medium" for="email">{t('auth.email')}</Label>
 				<Input
 					bind:value={newEmail}
 					class="w-full"
 					id="email"
-					placeholder="Keep empty to not change the email"
+					placeholder={t('userSettings.emailPlaceholder')}
 					type="email"
 				/>
 			</div>
 			<!-- Password -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="password">Password</Label>
+				<Label class="mb-1 block text-sm font-medium" for="password">{t('auth.password')}</Label>
 				<Input
 					bind:value={newPassword}
 					class="w-full"
 					id="password"
-					placeholder="Keep empty to not change the password"
+					placeholder={t('userSettings.passwordPlaceholder')}
 					type="password"
 				/>
 			</div>
 		</div>
 		<div class="mt-8 flex justify-end gap-2">
-			<Button onclick={() => saveUser()} variant="destructive">Save</Button>
+			<Button onclick={() => saveUser()} variant="destructive">{t('common.save')}</Button>
 		</div>
 	</Dialog.Content>
 </Dialog.Root>

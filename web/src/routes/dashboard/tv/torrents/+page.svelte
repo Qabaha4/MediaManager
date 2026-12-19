@@ -1,8 +1,8 @@
 <script lang="ts">
+	import PageHeading from '$lib/components/page-heading.svelte';
+	import PageHeader from '$lib/components/page-header.svelte';
 	import { page } from '$app/state';
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
+	import { t } from '$lib/i18n.svelte';
 	import { getFullyQualifiedMediaName } from '$lib/utils';
 	import * as Accordion from '$lib/components/ui/accordion/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -11,43 +11,23 @@
 </script>
 
 <svelte:head>
-	<title>TV Show Torrents - MediaManager</title>
+	<title>{t('torrents.tvPageTitle')}</title>
 	<meta content="View and manage TV show torrent downloads in MediaManager" name="description" />
 </svelte:head>
 
-<header class="flex h-16 shrink-0 items-center gap-2">
-	<div class="flex items-center gap-2 px-4">
-		<Sidebar.Trigger class="-ml-1" />
-		<Separator class="mr-2 h-4" orientation="vertical" />
-		<Breadcrumb.Root>
-			<Breadcrumb.List>
-				<Breadcrumb.Item class="hidden md:block">
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>MediaManager</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard', {})}>Home</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Link href={resolve('/dashboard/tv', {})}>Shows</Breadcrumb.Link>
-				</Breadcrumb.Item>
-				<Breadcrumb.Separator class="hidden md:block" />
-				<Breadcrumb.Item>
-					<Breadcrumb.Page>TV Torrents</Breadcrumb.Page>
-				</Breadcrumb.Item>
-			</Breadcrumb.List>
-		</Breadcrumb.Root>
-	</div>
-</header>
+<PageHeader
+	crumbs={[
+		{ label: t('nav.home'), href: resolve('/dashboard', {}) },
+		{ label: t('nav.tvShows'), href: resolve('/dashboard/tv', {}) },
+		{ label: t('nav.tvTorrents') }
+	]}
+/>
 
-<div class="mx-auto flex w-full flex-1 flex-col gap-4 p-4 md:max-w-[80em]">
-	<h1 class="scroll-m-20 text-center text-4xl font-extrabold tracking-tight lg:text-5xl">
-		TV Torrents
-	</h1>
+<main class="page-shell">
+	<PageHeading title={t('nav.tvTorrents')} />
 	<Accordion.Root type="single" class="w-full">
 		{#each page.data.torrents as show (show.show_id)}
-			<div class="p-6">
+			<div class="py-3">
 				<Card.Root>
 					<Card.Header>
 						<Card.Title>
@@ -60,7 +40,7 @@
 				</Card.Root>
 			</div>
 		{:else}
-			<div class="col-span-full text-center text-muted-foreground">No Torrents added yet.</div>
+			<div class="col-span-full text-center text-muted-foreground">{t('torrents.noTorrents')}</div>
 		{/each}
 	</Accordion.Root>
-</div>
+</main>

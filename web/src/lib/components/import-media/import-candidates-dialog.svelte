@@ -7,6 +7,7 @@
 	import { Spinner } from '$lib/components/ui/spinner';
 	import SuggestedMediaCard from '$lib/components/import-media/suggested-media-card.svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { getMetadataLanguage, t } from '$lib/i18n.svelte';
 
 	let {
 		isTv,
@@ -27,12 +28,14 @@
 		isImporting = true;
 		submitRequestError = null;
 		let errored = null;
+		const language = getMetadataLanguage();
 		if (isTv) {
 			let { data } = await client.POST('/api/v1/tv/shows', {
 				params: {
 					query: {
 						metadata_provider: media.metadata_provider as 'tmdb' | 'tvdb',
-						show_id: media.external_id
+						show_id: media.external_id,
+						language
 					}
 				}
 			});
@@ -53,7 +56,8 @@
 				params: {
 					query: {
 						metadata_provider: media.metadata_provider as 'tmdb' | 'tvdb',
-						movie_id: media.external_id
+						movie_id: media.external_id,
+						language
 					}
 				}
 			});
@@ -73,9 +77,9 @@
 		isImporting = false;
 
 		if (errored) {
-			toast.error('Failed to import');
+			toast.error(t('importMedia.importFailed'));
 		} else {
-			toast.success('Imported successfully!');
+			toast.success(t('importMedia.importSuccess'));
 		}
 		await invalidateAll();
 		dialogOpen = false;
@@ -91,33 +95,38 @@
 	>
 		{@render children?.()}
 	</Dialog.Trigger>
-	<Dialog.Content class="max-h-[90vh] w-fit min-w-[80vw] overflow-y-auto">
+	<Dialog.Content class="max-w-5xl">
 		<Dialog.Header>
-			<Dialog.Title>Import unknown {isTv ? 'show' : 'movie'} "{name}"</Dialog.Title>
-			<Dialog.Description
-				>Select the {isTv ? 'show' : 'movie'} that is in this directory to import it!
+			<Dialog.Title>
+				{isTv
+					? t('importMedia.importUnknownTv', { name })
+					: t('importMedia.importUnknownMovie', { name })}
+			</Dialog.Title>
+			<Dialog.Description>
+				{isTv ? t('importMedia.selectTv') : t('importMedia.selectMovie')}
 			</Dialog.Description>
 		</Dialog.Header>
-		<div
-			class="grid w-full auto-rows-min gap-4 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4"
-		>
+		<div class="grid w-full auto-rows-min grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
 			{#if !isImporting}
 				{#each candidates as candidate (candidate.external_id)}
-					<SuggestedMediaCard result={candidate} action={() => handleImportMedia(candidate)}
+					<SuggestedMediaCard
+						result={candidate}
+						isShow={isTv}
+						action={() => handleImportMedia(candidate)}
 					></SuggestedMediaCard>
 				{:else}
-					No {isTv ? 'shows' : 'movies'} were found, change the directory's name for better search results!
+					{isTv ? t('importMedia.noneFoundTv') : t('importMedia.noneFoundMovie')}
 				{/each}
 			{:else}
 				<Spinner class="size-8"></Spinner>
 			{/if}
 			{#if submitRequestError}
-				<p class="col-span-full text-center text-sm text-red-500">{submitRequestError}</p>
+				<p class="col-span-full text-center text-sm text-destructive">{submitRequestError}</p>
 			{/if}
 		</div>
 		<Dialog.Footer>
-			<Button disabled={isImporting} onclick={() => (dialogOpen = false)} variant="outline"
-				>Cancel
+			<Button disabled={isImporting} onclick={() => (dialogOpen = false)} variant="outline">
+				{t('common.cancel')}
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

@@ -9,6 +9,7 @@
 	import { Checkbox } from '$lib/components/ui/checkbox/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
+	import { t } from '$lib/i18n.svelte';
 
 	let {
 		media,
@@ -23,7 +24,7 @@
 
 	async function delete_movie() {
 		if (!media.id) {
-			toast.error('Movie ID is missing');
+			toast.error(t('remove.deleteMovieFailed', { error: 'missing id' }));
 			return;
 		}
 		const { error } = await client.DELETE('/api/v1/movies/{movie_id}', {
@@ -33,9 +34,9 @@
 			}
 		});
 		if (error) {
-			toast.error('Failed to delete movie: ' + error.detail);
+			toast.error(t('remove.deleteMovieFailed', { error: String(error.detail) }));
 		} else {
-			toast.success('Movie deleted successfully.');
+			toast.success(t('remove.deleteMovieSuccess'));
 			deleteDialogOpen = false;
 			await goto(resolve('/dashboard/movies', {}), { invalidateAll: true });
 		}
@@ -49,9 +50,9 @@
 			}
 		});
 		if (error) {
-			toast.error('Failed to delete show: ' + error.detail);
+			toast.error(t('remove.deleteShowFailed', { error: String(error.detail) }));
 		} else {
-			toast.success('Show deleted successfully.');
+			toast.success(t('remove.deleteShowSuccess'));
 			deleteDialogOpen = false;
 			await goto(resolve('/dashboard/tv', {}), { invalidateAll: true });
 		}
@@ -60,13 +61,15 @@
 
 <AlertDialog.Root bind:open={deleteDialogOpen}>
 	<AlertDialog.Trigger class={buttonVariants({ variant: 'destructive' })}>
-		Delete {isShow ? ' Show' : ' Movie'}
+		{t(isShow ? 'common.deleteShow' : 'common.deleteMovie')}
 	</AlertDialog.Trigger>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Delete - {getFullyQualifiedMediaName(media)}?</AlertDialog.Title>
+			<AlertDialog.Title>
+				{t('remove.title', { name: getFullyQualifiedMediaName(media) })}
+			</AlertDialog.Title>
 			<AlertDialog.Description>
-				This action cannot be undone. This will permanently delete
+				{t('remove.description')}
 				<strong>{getFullyQualifiedMediaName(media)}</strong>.
 			</AlertDialog.Description>
 		</AlertDialog.Header>
@@ -77,7 +80,7 @@
 					for="delete-files"
 					class="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 				>
-					Also delete files on disk (this will only remove imported files, not downloads)
+					{t('remove.filesDisk')}
 				</Label>
 			</div>
 			<div class="flex items-center space-x-2">
@@ -86,12 +89,12 @@
 					for="delete-torrents"
 					class="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 				>
-					Also delete torrents (this will remove torrents from your download clients)
+					{t('remove.torrents')}
 				</Label>
 			</div>
 		</div>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+			<AlertDialog.Cancel>{t('common.cancel')}</AlertDialog.Cancel>
 			<AlertDialog.Action
 				onclick={() => {
 					if (isShow) {
@@ -100,7 +103,7 @@
 				}}
 				class={buttonVariants({ variant: 'destructive' })}
 			>
-				Delete
+				{t('remove.delete')}
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

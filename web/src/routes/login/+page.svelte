@@ -17,5 +17,6 @@
 	<LoginCard
 		oauthProviderNames={loginMetaData.oauth_providers}
 		registrationEnabled={loginMetaData.registration_enabled}
+		forgotPasswordEnabled={loginMetaData.forgot_password_enabled !== false}
 	/>
 </main>

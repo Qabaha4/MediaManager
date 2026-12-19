@@ -12,6 +12,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import client from '$lib/api';
 	import type { UserRead } from '$lib/api/api';
+	import { t } from '$lib/i18n.svelte';
 
 	let { users }: { users: UserRead[] } = $props();
 	let sortedUsers = $derived(users.sort((a, b) => a.email.localeCompare(b.email)));
@@ -46,10 +47,10 @@
 				}
 			});
 			if (error) {
-				toast.error(`Failed to create user: ${error.detail ?? error}`);
+				toast.error(t('userAdmin.createFailed', { error: String(error.detail ?? error) }));
 				return;
 			}
-			toast.success(`User ${createEmail} created successfully.`);
+			toast.success(t('userAdmin.createSuccess', { email: createEmail }));
 			createDialogOpen = false;
 			await invalidateAll();
 		} finally {
@@ -76,9 +77,9 @@
 		});
 
 		if (error) {
-			toast.error(`Failed to update user ${selectedUser.email}: ${error}`);
+			toast.error(t('userAdmin.updateFailed', { email: selectedUser.email, error: String(error) }));
 		} else {
-			toast.success(`User ${selectedUser.email} updated successfully.`);
+			toast.success(t('userAdmin.updateSuccess', { email: selectedUser.email }));
 			dialogOpen = false;
 			selectedUser = null;
 			newPassword = '';
@@ -99,9 +100,9 @@
 		});
 
 		if (error) {
-			toast.error(`Failed to delete user ${userToDelete.email}: ${error}`);
+			toast.error(t('userAdmin.deleteFailed', { email: userToDelete.email, error: String(error) }));
 		} else {
-			toast.success(`User ${userToDelete.email} deleted successfully.`);
+			toast.success(t('userAdmin.deleteSuccess', { email: userToDelete.email }));
 			deleteDialogOpen = false;
 			userToDelete = null;
 		}
@@ -110,16 +111,16 @@
 </script>
 
 <div class="mb-4 flex justify-end">
-	<Button onclick={() => (createDialogOpen = true)}>Add User</Button>
+	<Button onclick={() => (createDialogOpen = true)}>{t('userAdmin.addUser')}</Button>
 </div>
 <Table.Root>
-	<Table.Caption>A list of all users.</Table.Caption>
+	<Table.Caption>{t('userAdmin.caption')}</Table.Caption>
 	<Table.Header>
 		<Table.Row>
-			<Table.Head>Email</Table.Head>
-			<Table.Head>Verified</Table.Head>
-			<Table.Head>Active</Table.Head>
-			<Table.Head>Admin</Table.Head>
+			<Table.Head>{t('auth.email')}</Table.Head>
+			<Table.Head>{t('userAdmin.verified')}</Table.Head>
+			<Table.Head>{t('userAdmin.active')}</Table.Head>
+			<Table.Head>{t('userAdmin.admin')}</Table.Head>
 		</Table.Row>
 	</Table.Header>
 	<Table.Body>
@@ -146,7 +147,7 @@
 								dialogOpen = true;
 							}}
 						>
-							Edit
+							{t('userAdmin.edit')}
 						</Button>
 						<Button
 							variant="destructive"
@@ -155,7 +156,7 @@
 								deleteDialogOpen = true;
 							}}
 						>
-							Delete
+							{t('userAdmin.delete')}
 						</Button>
 					</div>
 				</Table.Cell>
@@ -164,17 +165,19 @@
 	</Table.Body>
 </Table.Root>
 <Dialog.Root bind:open={dialogOpen}>
-	<Dialog.Content class="w-full max-w-[600px] rounded-lg p-6 shadow-lg">
+	<Dialog.Content class="max-w-[600px]">
 		<Dialog.Header>
-			<Dialog.Title class="mb-1 text-xl font-semibold">Edit user</Dialog.Title>
+			<Dialog.Title class="mb-1 text-xl font-semibold">{t('userAdmin.editTitle')}</Dialog.Title>
 			<Dialog.Description class="mb-4 text-sm">
-				Edit {selectedUser?.email}
+				{t('userAdmin.editDesc', { email: selectedUser?.email ?? '' })}
 			</Dialog.Description>
 		</Dialog.Header>
 		<div class="space-y-6">
 			<!-- Verified -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="verified">Verified</Label>
+				<Label class="mb-1 block text-sm font-medium" for="verified"
+					>{t('userAdmin.verified')}</Label
+				>
 				<RadioGroup.Root
 					class="flex gap-4"
 					onValueChange={(v) => {
@@ -184,18 +187,18 @@
 				>
 					<div class="flex items-center gap-1">
 						<RadioGroup.Item class="accent-green-600" id="verified-true" value="true" />
-						<Label class="text-sm" for="verified-true">True</Label>
+						<Label class="text-sm" for="verified-true">{t('userAdmin.true')}</Label>
 					</div>
 					<div class="flex items-center gap-1">
 						<RadioGroup.Item class="accent-red-600" id="verified-false" value="false" />
-						<Label class="text-sm" for="verified-false">False</Label>
+						<Label class="text-sm" for="verified-false">{t('userAdmin.false')}</Label>
 					</div>
 				</RadioGroup.Root>
 			</div>
 			<hr />
 			<!-- Active -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="active">Active</Label>
+				<Label class="mb-1 block text-sm font-medium" for="active">{t('userAdmin.active')}</Label>
 				<RadioGroup.Root
 					class="flex gap-4"
 					onValueChange={(v) => {
@@ -205,18 +208,18 @@
 				>
 					<div class="flex items-center gap-1">
 						<RadioGroup.Item class="accent-green-600" id="active-true" value="true" />
-						<Label class="text-sm" for="active-true">True</Label>
+						<Label class="text-sm" for="active-true">{t('userAdmin.true')}</Label>
 					</div>
 					<div class="flex items-center gap-1">
 						<RadioGroup.Item class="accent-red-600" id="active-false" value="false" />
-						<Label class="text-sm" for="active-false">False</Label>
+						<Label class="text-sm" for="active-false">{t('userAdmin.false')}</Label>
 					</div>
 				</RadioGroup.Root>
 			</div>
 			<hr />
 			<!-- Super User -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="superuser">Admin</Label>
+				<Label class="mb-1 block text-sm font-medium" for="superuser">{t('userAdmin.admin')}</Label>
 				<RadioGroup.Root
 					class="flex gap-4"
 					onValueChange={(v) => {
@@ -226,50 +229,51 @@
 				>
 					<div class="flex items-center gap-1">
 						<RadioGroup.Item class="accent-green-600" id="superuser-true" value="true" />
-						<Label class="text-sm" for="superuser-true">True</Label>
+						<Label class="text-sm" for="superuser-true">{t('userAdmin.true')}</Label>
 					</div>
 					<div class="flex items-center gap-1">
 						<RadioGroup.Item class="accent-red-600" id="superuser-false" value="false" />
-						<Label class="text-sm" for="superuser-false">False</Label>
+						<Label class="text-sm" for="superuser-false">{t('userAdmin.false')}</Label>
 					</div>
 				</RadioGroup.Root>
 			</div>
 			<!-- Email -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="email">Email</Label>
+				<Label class="mb-1 block text-sm font-medium" for="email">{t('auth.email')}</Label>
 				<Input
 					bind:value={newEmail}
 					class="w-full"
 					id="email"
 					placeholder={selectedUser?.email}
-					type="text"
+					type="email"
 				/>
 			</div>
 			<!-- Password -->
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="superuser">Password</Label>
+				<Label class="mb-1 block text-sm font-medium" for="password">{t('auth.password')}</Label>
 				<Input
 					bind:value={newPassword}
 					class="w-full"
 					id="password"
-					placeholder="Keep empty to not change the password"
+					placeholder={t('userSettings.passwordPlaceholder')}
 					type="password"
 				/>
 			</div>
 		</div>
 		<div class="mt-8 flex justify-end gap-2">
-			<Button onclick={() => (dialogOpen = false)} variant="outline">Cancel</Button>
-			<Button onclick={() => saveUser()} variant="destructive">Save</Button>
+			<Button onclick={() => (dialogOpen = false)} variant="outline">{t('common.cancel')}</Button>
+			<Button onclick={() => saveUser()} variant="destructive">{t('common.save')}</Button>
 		</div>
 	</Dialog.Content>
 </Dialog.Root>
 <AlertDialog.Root bind:open={deleteDialogOpen}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Delete User</AlertDialog.Title>
+			<AlertDialog.Title>{t('userAdmin.deleteTitle')}</AlertDialog.Title>
 			<AlertDialog.Description>
-				Are you sure you want to delete the user <strong>{userToDelete?.email}</strong>? This action
-				cannot be undone.
+				{t('userAdmin.deleteConfirmPrefix')} <strong>{userToDelete?.email}</strong>{t(
+					'userAdmin.deleteConfirmSuffix'
+				)}
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
@@ -277,12 +281,12 @@
 				onclick={() => {
 					deleteDialogOpen = false;
 					userToDelete = null;
-				}}>Cancel</AlertDialog.Cancel
+				}}>{t('common.cancel')}</AlertDialog.Cancel
 			>
 			<AlertDialog.Action
 				onclick={() => deleteUser()}
 				class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-				>Delete</AlertDialog.Action
+				>{t('userAdmin.delete')}</AlertDialog.Action
 			>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
@@ -294,17 +298,16 @@
 		if (!open) resetCreateForm();
 	}}
 >
-	<Dialog.Content class="w-full max-w-[500px] rounded-lg p-6 shadow-lg">
+	<Dialog.Content class="max-w-[500px]">
 		<Dialog.Header>
-			<Dialog.Title class="mb-1 text-xl font-semibold">Add user</Dialog.Title>
+			<Dialog.Title class="mb-1 text-xl font-semibold">{t('userAdmin.createTitle')}</Dialog.Title>
 			<Dialog.Description class="mb-4 text-sm">
-				Create a new user account. Leave password blank to auto-generate one (useful when the user
-				will sign in via OIDC).
+				{t('userAdmin.createDesc')}
 			</Dialog.Description>
 		</Dialog.Header>
 		<div class="space-y-4">
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="create-email">Email</Label>
+				<Label class="mb-1 block text-sm font-medium" for="create-email">{t('auth.email')}</Label>
 				<Input
 					bind:value={createEmail}
 					class="w-full"
@@ -315,24 +318,28 @@
 				/>
 			</div>
 			<div>
-				<Label class="mb-1 block text-sm font-medium" for="create-password">Password</Label>
+				<Label class="mb-1 block text-sm font-medium" for="create-password"
+					>{t('auth.password')}</Label
+				>
 				<Input
 					bind:value={createPassword}
 					class="w-full"
 					id="create-password"
-					placeholder="Leave blank for OIDC users"
+					placeholder={t('userAdmin.oidcPasswordPlaceholder')}
 					type="password"
 				/>
 			</div>
 			<div class="flex items-center gap-2">
 				<Checkbox bind:checked={createIsSuperuser} id="create-superuser" />
-				<Label class="text-sm" for="create-superuser">Administrator</Label>
+				<Label class="text-sm" for="create-superuser">{t('userAdmin.administrator')}</Label>
 			</div>
 		</div>
 		<div class="mt-8 flex justify-end gap-2">
-			<Button onclick={() => (createDialogOpen = false)} variant="outline">Cancel</Button>
+			<Button onclick={() => (createDialogOpen = false)} variant="outline"
+				>{t('common.cancel')}</Button
+			>
 			<Button onclick={() => createUser()} disabled={!createEmail || isCreating}>
-				{isCreating ? 'Creating…' : 'Create'}
+				{isCreating ? t('userAdmin.creating') : t('userAdmin.create')}
 			</Button>
 		</div>
 	</Dialog.Content>

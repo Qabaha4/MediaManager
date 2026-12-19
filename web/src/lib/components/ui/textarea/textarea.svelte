@@ -15,7 +15,7 @@
 	bind:this={ref}
 	bind:value
 	class={cn(
-		'flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+		'flex min-h-[72px] w-full rounded-[0.65rem] border border-input bg-surface-2/60 px-3 py-2 text-base transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground/80 hover:border-brand/35 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
 		className
 	)}
 	{...restProps}

@@ -18,11 +18,11 @@
 	bind:ref
 	class={cn(
 		'flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground',
-		inset && 'pl-8',
+		inset && 'ps-8',
 		className
 	)}
 	{...restProps}
 >
 	{@render children?.()}
-	<ChevronRight class="ml-auto size-4" />
+	<ChevronRight class="ms-auto size-4 rtl:-scale-x-100" />
 </MenubarPrimitive.SubTrigger>

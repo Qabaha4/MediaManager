@@ -1,19 +1,28 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.js';
+	import ActionIconButton from '$lib/components/action-icon-button.svelte';
+	import MediaDetailsDialog from '$lib/components/media-details-dialog.svelte';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import { ImageOff, LoaderCircle } from 'lucide-svelte';
+	import { Check, ImageOff, LoaderCircle, Plus, Star } from 'lucide-svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { MetaDataProviderSearchResult } from '$lib/api/api';
 	import client from '$lib/api';
+	import { getMetadataLanguage, t } from '$lib/i18n.svelte';
 
 	let loading = $state(false);
 	let errorMessage = $state<string | null>(null);
 	let { result, isShow = true }: { result: MetaDataProviderSearchResult; isShow: boolean } =
 		$props();
 
+	let addLabel = $derived(isShow ? t('addShow.addButton') : t('addMovie.addButton'));
+	let addingLabel = $derived(isShow ? t('addShow.adding') : t('addMovie.adding'));
+	let existsLabel = $derived(isShow ? t('addShow.exists') : t('addMovie.exists'));
+
 	async function addMedia() {
+		if (loading) return;
 		loading = true;
+		errorMessage = null;
+		const language = getMetadataLanguage();
 		let data;
 		if (isShow) {
 			const response = await client.POST('/api/v1/tv/shows', {
@@ -21,7 +30,7 @@
 					query: {
 						show_id: result.external_id,
 						metadata_provider: result.metadata_provider as 'tmdb' | 'tvdb',
-						language: result.original_language ?? undefined
+						language
 					}
 				}
 			});
@@ -32,87 +41,134 @@
 					query: {
 						movie_id: result.external_id,
 						metadata_provider: result.metadata_provider as 'tmdb' | 'tvdb',
-						language: result.original_language ?? undefined
+						language
 					}
 				}
 			});
 			data = response.data;
 		}
 
+		if (!data?.id) {
+			errorMessage = t('common.errorOccurred');
+			loading = false;
+			return;
+		}
+
 		if (isShow) {
-			await goto(resolve('/dashboard/tv/[showId]', { showId: data?.id ?? '' }), {
+			await goto(resolve('/dashboard/tv/[showId]', { showId: data.id }), {
 				invalidateAll: true
 			});
 		} else {
-			await goto(resolve('/dashboard/movies/[movieId]', { movieId: data?.id ?? '' }), {
+			await goto(resolve('/dashboard/movies/[movieId]', { movieId: data.id }), {
 				invalidateAll: true
 			});
 		}
 		loading = false;
 	}
+
+	const addedHref = $derived(
+		isShow
+			? resolve('/dashboard/tv/[showId]', { showId: result.id ?? '' })
+			: resolve('/dashboard/movies/[movieId]', { movieId: result.id ?? '' })
+	);
 </script>
 
-<Card.Root class="col-span-full flex h-full flex-col overflow-x-hidden sm:col-span-1">
-	<Card.Header>
-		<Card.Title class="flex h-12 items-center leading-tight">
-			{result.name}
-			{#if result.year != null}
-				({result.year})
+<div class="media-card group h-full">
+	<div class="media-card-surface">
+		<div class="relative aspect-[2/3] w-full overflow-hidden bg-muted">
+			{#if result.poster_path != null}
+				<img
+					class="poster absolute inset-0 h-full w-full transform-gpu object-cover motion-reduce:transform-none"
+					src={result.poster_path}
+					alt="{result.name}'s poster"
+					loading="lazy"
+					decoding="async"
+					width="400"
+					height="600"
+				/>
+			{:else}
+				<div class="flex h-full w-full items-center justify-center text-muted-foreground">
+					<ImageOff class="h-10 w-10 sm:h-12 sm:w-12" />
+				</div>
 			{/if}
-		</Card.Title>
-		<Card.Description class="truncate"
-			>{result.overview !== '' ? result.overview : 'No overview available'}</Card.Description
-		>
-	</Card.Header>
-	<Card.Content class="flex flex-1 items-center justify-center">
-		{#if result.poster_path != null}
-			<img
-				class="h-full w-full rounded-lg object-contain"
-				src={result.poster_path}
-				alt="{result.name}'s Poster Image"
-			/>
-		{:else}
-			<div class="flex h-full w-full items-center justify-center">
-				<ImageOff class="h-12 w-12 text-gray-400" />
+			<div
+				class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+			></div>
+		</div>
+		<div class="flex flex-1 flex-col gap-1.5 p-2 sm:gap-3 sm:p-3.5">
+			<div class="space-y-0.5 sm:space-y-1">
+				<Card.Title
+					class="line-clamp-2 font-display text-[0.82rem] leading-snug font-bold tracking-tight sm:text-base"
+				>
+					{result.name}
+					{#if result.year != null}
+						<span class="font-medium text-muted-foreground">({result.year})</span>
+					{/if}
+				</Card.Title>
+				<p
+					class="line-clamp-2 text-[0.68rem] leading-relaxed text-muted-foreground sm:line-clamp-3 sm:text-[0.8rem]"
+				>
+					{result.overview ? result.overview : t('common.noOverview')}
+				</p>
 			</div>
-		{/if}
-	</Card.Content>
-	<Card.Footer class="flex flex-col items-start gap-2 rounded-b-lg border-t bg-card p-4">
-		{#if result.added}
-			<Button
-				class="w-full font-semibold"
-				variant="secondary"
-				href={resolve(
-					isShow ? '/dashboard/tv/[showId]' : '/dashboard/movies/[movieId]',
-					isShow ? { showId: result.id ?? '' } : { movieId: result.id ?? '' }
-				)}
-			>
-				{isShow ? 'Show already exists' : 'Movie already exists'}
-			</Button>
-		{:else}
-			<Button class="w-full font-semibold" disabled={loading} onclick={() => addMedia()}>
-				{#if loading}
-					<LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
-					<span class="animate-pulse">Loading...</span>
-				{:else}
-					{`Add ${isShow ? 'Show' : 'Movie'}`}
-				{/if}
-			</Button>
-		{/if}
-		<div class="flex w-full items-center gap-2">
-			{#if result.vote_average != null}
-				<span class="flex items-center text-sm font-medium text-yellow-600">
-					<svg class="mr-1 h-4 w-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"
-						><path
-							d="M10 15l-5.878 3.09 1.122-6.545L.488 6.91l6.561-.955L10 0l2.951 5.955 6.561.955-4.756 4.635 1.122 6.545z"
-						/></svg
+			<div class="mt-auto flex items-center justify-between gap-1.5 pt-0.5 sm:gap-2.5 sm:pt-1">
+				{#if result.vote_average != null}
+					<span
+						class="flex min-w-0 items-center gap-0.5 text-[0.65rem] font-medium text-muted-foreground sm:gap-1 sm:text-xs"
 					>
-					Rating: {Math.round(result.vote_average)}/10
-				</span>
+						<Star class="size-3 fill-warning text-warning sm:size-3.5" />
+						<span class="telemetry text-foreground">{result.vote_average.toFixed(1)}</span>
+						<span>/ 10</span>
+					</span>
+				{:else}
+					<span></span>
+				{/if}
+				<div class="flex shrink-0 items-center gap-1.5">
+					<MediaDetailsDialog
+						{result}
+						{isShow}
+						actionLabel={addLabel}
+						pendingLabel={addingLabel}
+						onAction={addMedia}
+						pending={loading}
+						added={result.added}
+						{addedHref}
+						{errorMessage}
+						triggerClass="size-9 sm:size-10"
+					/>
+					{#if result.added}
+						<ActionIconButton
+							label={existsLabel}
+							href={addedHref}
+							variant="secondary"
+							size="icon"
+							class="size-9 rounded-xl sm:size-10"
+						>
+							<Check class="size-4" />
+						</ActionIconButton>
+					{:else}
+						<ActionIconButton
+							label={loading ? addingLabel : addLabel}
+							variant="outline"
+							size="icon"
+							disabled={loading}
+							onclick={addMedia}
+							class="size-9 rounded-xl border-brand/35 bg-brand/10 text-primary hover:border-brand/60 hover:bg-brand/20 hover:text-primary sm:size-10"
+						>
+							{#if loading}
+								<LoaderCircle class="size-4 animate-spin" />
+							{:else}
+								<Plus class="size-4" />
+							{/if}
+						</ActionIconButton>
+					{/if}
+				</div>
+			</div>
+			{#if errorMessage}
+				<p class="w-full rounded-lg bg-destructive/10 px-2 py-1 text-[0.68rem] text-destructive">
+					{errorMessage}
+				</p>
 			{/if}
 		</div>
-		{#if errorMessage}
-			<p class="w-full rounded bg-red-50 px-2 py-1 text-xs text-red-500">{errorMessage}</p>
-		{/if}
-	</Card.Footer>
-</Card.Root>
+	</div>
+</div>

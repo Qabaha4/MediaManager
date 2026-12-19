@@ -20,12 +20,13 @@
 		basicModeContent: Snippet;
 		advancedModeHelpText: string;
 	} = $props();
+	import { t } from '$lib/i18n.svelte';
 </script>
 
-<Tabs.Root class="w-full" bind:value={tabState}>
+<Tabs.Root class="w-full min-w-0" bind:value={tabState}>
 	<Tabs.List>
-		<Tabs.Trigger value="basic">Standard Mode</Tabs.Trigger>
-		<Tabs.Trigger value="advanced">Advanced Mode</Tabs.Trigger>
+		<Tabs.Trigger value="basic">{t('dialogs.standardMode')}</Tabs.Trigger>
+		<Tabs.Trigger value="advanced">{t('dialogs.advancedMode')}</Tabs.Trigger>
 	</Tabs.List>
 	<Tabs.Content value="basic">
 		<div class="grid w-full items-center gap-1.5">
@@ -34,10 +35,12 @@
 	</Tabs.Content>
 	<Tabs.Content value="advanced">
 		<div class="grid w-full items-center gap-1.5">
-			<Label for="query-override">Enter a custom query</Label>
+			<Label for="query-override">{t('dialogs.customQueryLabel')}</Label>
 			<div class="flex w-full max-w-sm items-center space-x-2">
 				<Input bind:value={queryOverride} id="query-override" type="text" />
-				<Button disabled={isLoading} class="w-fit" onclick={onSearch}>Search for Torrents</Button>
+				<Button disabled={isLoading} class="w-fit" onclick={onSearch}
+					>{t('dialogs.searchTorrents')}</Button
+				>
 			</div>
 			<p class="text-sm text-muted-foreground">
 				{advancedModeHelpText}

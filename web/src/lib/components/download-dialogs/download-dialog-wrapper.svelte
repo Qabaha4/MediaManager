@@ -20,7 +20,7 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Trigger class={buttonVariants({ variant: 'default' })}>{triggerText}</Dialog.Trigger>
-	<Dialog.Content class="max-h-[90vh] w-fit min-w-[80vw] overflow-y-auto">
+	<Dialog.Content class="max-w-5xl overflow-x-hidden">
 		<Dialog.Header>
 			<Dialog.Title>{title}</Dialog.Title>
 			<Dialog.Description>
