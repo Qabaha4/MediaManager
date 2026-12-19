@@ -170,7 +170,7 @@ class DownloadManager:
                     "state": info.get("state"),
                 }
             if client.name == "transmission":
-                torrent = client._client.get_torrent(torrent_hash)  # noqa: SLF001
+                torrent = client._client.get_torrent(torrent_hash)
                 if torrent is None:
                     return None
                 progress = getattr(torrent, "percent_done", None)

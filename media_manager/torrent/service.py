@@ -5,7 +5,12 @@ from media_manager.indexer.schemas import IndexerQueryResult
 from media_manager.movies.schemas import Movie, MovieFile
 from media_manager.torrent.manager import DownloadManager
 from media_manager.torrent.repository import TorrentRepository
-from media_manager.torrent.schemas import LiveTorrentInfo, Torrent, TorrentId, TorrentStatus
+from media_manager.torrent.schemas import (
+    LiveTorrentInfo,
+    Torrent,
+    TorrentId,
+    TorrentStatus,
+)
 from media_manager.tv.schemas import EpisodeFile, Show
 
 log = logging.getLogger(__name__)
@@ -142,7 +147,7 @@ class TorrentService:
                 info = await asyncio.to_thread(
                     self.download_manager.get_live_info, torrent.hash
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001 - live telemetry is optional
                 info = None
             results.append(
                 LiveTorrentInfo(

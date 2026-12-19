@@ -46,7 +46,8 @@ class AppearanceUpdate(BaseModel):
     def _validate_preset(cls, value: str) -> str:
         value = value.strip()
         if value not in APPEARANCE_PRESETS:
-            raise ValueError(f"Unknown appearance preset: {value}")
+            msg = f"Unknown appearance preset: {value}"
+            raise ValueError(msg)
         return value
 
     @field_validator("accent")
@@ -58,7 +59,8 @@ class AppearanceUpdate(BaseModel):
         if _HEX_SHORT.fullmatch(value):
             value = "#" + "".join(char * 2 for char in value[1:])
         if not _HEX_COLOR.fullmatch(value):
-            raise ValueError("Accent color must be a hex color such as #c07a2c")
+            msg = "Accent color must be a hex color such as #c07a2c"
+            raise ValueError(msg)
         return value
 
 
@@ -77,6 +79,6 @@ def current_appearance() -> AppearancePublic:
 router = APIRouter()
 
 
-@router.get("/theme", response_model=AppearancePublic)
+@router.get("/theme")
 def get_theme() -> AppearancePublic:
     return current_appearance()

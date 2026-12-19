@@ -9,9 +9,9 @@ from fastapi_users.db import (
     SQLAlchemyUserDatabase,
 )
 from sqlalchemy import (
+    JSON,
     DateTime,
     ForeignKey,
-    JSON,
     LargeBinary,
     String,
     Text,

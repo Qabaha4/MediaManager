@@ -9,7 +9,7 @@ import base64
 import json
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -24,6 +24,9 @@ from media_manager.database import get_async_session
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+CurrentActiveUser = Annotated[User, Depends(current_active_user)]
+DatabaseSession = Annotated[AsyncSession, Depends(get_async_session)]
 
 
 def _b64url(data: bytes) -> str:
@@ -59,11 +62,11 @@ def _vapid_keys() -> tuple[str, str] | None:
             key_file.chmod(0o600)
         except OSError:
             pass
-        log.info("Generated VAPID keys at %s", key_file)
-        return public_b64, private_pem
     except Exception:
         log.exception("Failed to load/generate VAPID keys")
         return None
+    log.info("Generated VAPID keys at %s", key_file)
+    return public_b64, private_pem
 
 
 class PushConfigPublic(BaseModel):
@@ -79,7 +82,7 @@ class UnsubscribeRequest(BaseModel):
     endpoint: str
 
 
-@router.get("/config", response_model=PushConfigPublic)
+@router.get("/config")
 async def push_config() -> PushConfigPublic:
     keys = _vapid_keys()
     if keys is None:
@@ -90,8 +93,8 @@ async def push_config() -> PushConfigPublic:
 @router.post("/subscribe", status_code=204)
 async def subscribe(
     payload: SubscribeRequest,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentActiveUser,
+    session: DatabaseSession,
 ) -> None:
     endpoint = str(payload.subscription.get("endpoint") or "")
     if not endpoint:
@@ -121,8 +124,8 @@ async def subscribe(
 @router.post("/unsubscribe", status_code=204)
 async def unsubscribe(
     payload: UnsubscribeRequest,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentActiveUser,
+    session: DatabaseSession,
 ) -> None:
     await session.execute(
         delete(PushSubscription).where(
@@ -165,7 +168,7 @@ async def send_push_to_all(title: str, body: str) -> None:
                     dead_ids.append(sub.id)
                 else:
                     log.debug("Push to %s failed: %s", sub.endpoint[:60], exc)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("Push send failed")
         if dead_ids:
             await session.execute(

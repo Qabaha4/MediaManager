@@ -108,7 +108,7 @@ class TvService(BaseMediaService[Show, Show]):
                         )
                         await self.torrent_service.delete_torrent(torrent_id=torrent.id)
                         log.info(f"Deleted torrent: {torrent.hash}")
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - continue deleting other torrents
                         log.warning(
                             f"Failed to delete torrent {torrent.hash}", exc_info=True
                         )

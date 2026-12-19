@@ -21,17 +21,16 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.errors import UniqueViolation
 from sqlalchemy.exc import IntegrityError
 from starlette.responses import FileResponse, JSONResponse, RedirectResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 from taskiq.receiver import Receiver
 from taskiq_fastapi import populate_dependency_context
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 import media_manager.movies.router as movies_router
 import media_manager.torrent.router as torrent_router
+import media_manager.tv.router as tv_router
 from media_manager.admin_config import router as admin_config_router
 from media_manager.auth.passkey import router as passkey_router
-from media_manager.push import router as push_router
-from media_manager.theme import router as theme_router
-import media_manager.tv.router as tv_router
 from media_manager.auth.router import (
     auth_metadata_router,
     get_openid_router,
@@ -61,6 +60,7 @@ from media_manager.exceptions import (
 from media_manager.filesystem_checks import run_filesystem_checks
 from media_manager.logging import LOGGING_CONFIG, setup_logging
 from media_manager.notification.router import router as notification_router
+from media_manager.push import router as push_router
 from media_manager.scheduler import (
     broker,
     build_scheduler_loop,
@@ -69,6 +69,7 @@ from media_manager.scheduler import (
     update_all_movies_metadata_task,
     update_all_non_ended_shows_metadata_task,
 )
+from media_manager.theme import router as theme_router
 
 setup_logging()
 
@@ -155,11 +156,11 @@ app.add_middleware(CorrelationIdMiddleware, header_name="X-Correlation-ID")
 class _LoginRateLimitMiddleware:
     """Minimal in-memory rate limiter for login endpoints (30/min/IP)."""
 
-    def __init__(self, app) -> None:
+    def __init__(self, app: ASGIApp) -> None:
         self.app = app
         self.hits: dict[tuple[str, str], list[float]] = {}
 
-    async def __call__(self, scope, receive, send) -> None:
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope.get("type") != "http" or scope.get("method") != "POST":
             return await self.app(scope, receive, send)
         path: str = scope.get("path", "")

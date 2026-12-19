@@ -222,11 +222,11 @@ class BaseMetadataService[T, S]:
         translations = {
             lang: self._translation_from_media(media) for lang, media in fetched.items()
         }
-        for target_language in translations:
+        for target_language, translation in translations.items():
             poster_downloaded = await download_poster_func(
                 media_with_metadata, language=target_language
             )
-            translations[target_language]["has_poster"] = bool(poster_downloaded)
+            translation["has_poster"] = bool(poster_downloaded)
 
         media_with_metadata.metadata_translations = {
             lang: MediaTranslation(**translation)
@@ -236,7 +236,7 @@ class BaseMetadataService[T, S]:
         self._apply_related_translations(media_with_metadata, fetched)
         return await save_func(media_with_metadata)
 
-    def _apply_related_translations(self, media: S, fetched: dict[str, S]) -> None:
+    def _apply_related_translations(self, _media: S, _fetched: dict[str, S]) -> None:
         """Hook for media types with nested localized records (seasons/episodes)."""
         return
 

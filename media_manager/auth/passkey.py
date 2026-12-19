@@ -13,7 +13,7 @@ import os
 import time
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
@@ -41,6 +41,9 @@ from media_manager.database import get_async_session
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+CurrentActiveUser = Annotated[User, Depends(current_active_user)]
+DatabaseSession = Annotated[AsyncSession, Depends(get_async_session)]
 
 _CHALLENGE_TTL_SECONDS = 300
 _reg_challenges: dict[str, tuple[bytes, float]] = {}
@@ -119,10 +122,10 @@ def _to_public(pk: Passkey) -> PasskeyPublic:
     )
 
 
-@router.get("", response_model=list[PasskeyPublic])
+@router.get("")
 async def list_passkeys(
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentActiveUser,
+    session: DatabaseSession,
 ) -> list[PasskeyPublic]:
     return [_to_public(pk) for pk in await _user_passkeys(session, user.id)]
 
@@ -130,8 +133,8 @@ async def list_passkeys(
 @router.post("/register/options")
 async def register_options(
     request: Request,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentActiveUser,
+    session: DatabaseSession,
 ) -> dict[str, Any]:
     existing = await _user_passkeys(session, user.id)
     options = generate_registration_options(
@@ -156,12 +159,12 @@ async def register_options(
     return json.loads(options_to_json(options))
 
 
-@router.post("/register/verify", response_model=PasskeyPublic)
+@router.post("/register/verify")
 async def register_verify(
     payload: RegisterVerifyRequest,
     request: Request,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentActiveUser,
+    session: DatabaseSession,
 ) -> PasskeyPublic:
     challenge = _pop_challenge(_reg_challenges, str(user.id))
     try:
@@ -199,8 +202,8 @@ async def register_verify(
 @router.delete("/{passkey_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_passkey(
     passkey_id: uuid.UUID,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentActiveUser,
+    session: DatabaseSession,
 ) -> None:
     passkey = await session.get(Passkey, passkey_id)
     if passkey is None or passkey.user_id != user.id:
@@ -209,7 +212,7 @@ async def delete_passkey(
     await session.commit()
 
 
-@router.post("/login/options", response_model=LoginOptionsResponse)
+@router.post("/login/options")
 async def login_options(request: Request) -> LoginOptionsResponse:
     options = generate_authentication_options(
         rp_id=_rp_id(request),
@@ -224,7 +227,7 @@ async def login_options(request: Request) -> LoginOptionsResponse:
 async def login_verify(
     payload: LoginVerifyRequest,
     request: Request,
-    session: AsyncSession = Depends(get_async_session),
+    session: DatabaseSession,
 ) -> Response:
     challenge = _pop_challenge(_auth_challenges, payload.state)
     credential_id_b64 = payload.credential.get("id", "")
@@ -232,7 +235,7 @@ async def login_verify(
 
     try:
         credential_id = base64url_to_bytes(credential_id_b64)
-    except Exception:
+    except Exception:  # noqa: BLE001 - retry with padding stripped below
         try:
             credential_id = base64url_to_bytes(credential_id_b64.rstrip("="))
         except Exception as exc:

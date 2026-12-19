@@ -45,4 +45,3 @@ class NotificationService:
             await send_push_to_all(title, message)
         except Exception:  # noqa: BLE001, S110 - push must never break notifications
             pass
-        return

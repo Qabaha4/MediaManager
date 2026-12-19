@@ -18,8 +18,9 @@ import re
 import tempfile
 import time
 import tomllib
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -28,7 +29,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from media_manager.auth.db import AuditLog
+from media_manager.auth.db import AuditLog, User
 from media_manager.auth.users import current_superuser
 from media_manager.config import MediaManagerConfig, config_path
 from media_manager.database import get_async_session
@@ -39,20 +40,23 @@ from media_manager.notification.config import (
     NtfyConfig,
     PushoverConfig,
 )
-from media_manager.torrent.config import (
-    QbittorrentConfig,
-    SabnzbdConfig,
-    TransmissionConfig,
-)
 from media_manager.theme import (
     AppearancePublic,
     AppearanceUpdate,
     current_appearance,
 )
+from media_manager.torrent.config import (
+    QbittorrentConfig,
+    SabnzbdConfig,
+    TransmissionConfig,
+)
 
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+CurrentSuperuser = Annotated[User, Depends(current_superuser)]
+DatabaseSession = Annotated[AsyncSession, Depends(get_async_session)]
 
 
 # ---------------------------------------------------------------------------
@@ -807,7 +811,7 @@ def _effective_smtp(payload: SmtpUpdate) -> EmailConfig:
         smtp_host=payload.smtp_host,
         smtp_port=payload.smtp_port,
         smtp_user=payload.smtp_user,
-        smtp_password=payload.smtp_password if payload.smtp_password else stored.smtp_password,
+        smtp_password=payload.smtp_password or stored.smtp_password,
         from_email=payload.from_email,
         use_tls=payload.use_tls,
     )
@@ -827,7 +831,7 @@ def _effective_pushover(payload: PushoverUpdate) -> PushoverConfig:
     return PushoverConfig(
         enabled=payload.enabled,
         api_key=payload.api_key or stored.api_key,
-        user=payload.user if payload.user else stored.user,
+        user=payload.user or stored.user,
     )
 
 
@@ -876,7 +880,7 @@ def _test_sabnzbd(cfg: SabnzbdConfig) -> ConnectionTestResult:
         client = sabnzbd_api.SabnzbdClient(
             host=cfg.host, port=str(cfg.port), api_key=cfg.api_key
         )
-        client._base_url = f"{cfg.host.rstrip('/')}:{cfg.port}{cfg.base_path}"  # noqa: SLF001 - mirrors the app's own client setup
+        client._base_url = f"{cfg.host.rstrip('/')}:{cfg.port}{cfg.base_path}"
         version = client.version()
         return ConnectionTestResult(
             ok=True, message=f"Connected to SABnzbd {version}."
@@ -990,7 +994,12 @@ def _test_pushover(cfg: PushoverConfig) -> ConnectionTestResult:
     )
 
 
-async def _audit(session: AsyncSession | None, user: Any, action: str, detail: str = "") -> None:
+async def _audit(
+    session: AsyncSession | None,
+    user: User | None,
+    action: str,
+    detail: str = "",
+) -> None:
     if session is None:
         return
     try:
@@ -1000,12 +1009,17 @@ async def _audit(session: AsyncSession | None, user: Any, action: str, detail: s
         pass
 
 
-async def _run_test(func, cfg, timeout: int = 20) -> ConnectionTestResult:
+async def _run_test[ConfigT](
+    func: Callable[[ConfigT], ConnectionTestResult],
+    cfg: ConfigT,
+    timeout_seconds: int = 20,
+) -> ConnectionTestResult:
     try:
-        return await asyncio.wait_for(asyncio.to_thread(func, cfg), timeout=timeout)
+        async with asyncio.timeout(timeout_seconds):
+            return await asyncio.to_thread(func, cfg)
     except TimeoutError:
         return ConnectionTestResult(
-            ok=False, message=f"Connection timed out after {timeout}s."
+            ok=False, message=f"Connection timed out after {timeout_seconds}s."
         )
 
 
@@ -1016,7 +1030,6 @@ async def _run_test(func, cfg, timeout: int = 20) -> ConnectionTestResult:
 
 @router.get(
     "/integrations",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
 async def get_integrations_config() -> IntegrationsPublic:
@@ -1025,10 +1038,9 @@ async def get_integrations_config() -> IntegrationsPublic:
 
 @router.put(
     "/qbittorrent",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_qbittorrent_config(payload: QbittorrentUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_qbittorrent_config(payload: QbittorrentUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_qbittorrent(payload)
     _persist(
         "torrents.qbittorrent",
@@ -1042,16 +1054,15 @@ async def update_qbittorrent_config(payload: QbittorrentUpdate, user: Any = Depe
             "category_save_path": effective.category_save_path,
         },
     )
-    await _audit(session, user, "qbittorrent.update", f'enabled={payload.enabled} {payload.host}:{payload.port}')
+    await _audit(session, user, "qbittorrent.update", f"enabled={payload.enabled} {payload.host}:{payload.port}")
     return _public_config(MediaManagerConfig())
 
 
 @router.put(
     "/jackett",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_jackett_config(payload: JackettUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_jackett_config(payload: JackettUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_jackett(payload)
     _persist(
         "indexers.jackett",
@@ -1063,13 +1074,12 @@ async def update_jackett_config(payload: JackettUpdate, user: Any = Depends(curr
             "timeout_seconds": effective.timeout_seconds,
         },
     )
-    await _audit(session, user, "jackett.update", f'enabled={payload.enabled} {payload.url}')
+    await _audit(session, user, "jackett.update", f"enabled={payload.enabled} {payload.url}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/qbittorrent/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_qbittorrent_connection(
@@ -1088,7 +1098,6 @@ async def test_qbittorrent_connection(
 
 @router.post(
     "/jackett/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_jackett_connection(payload: JackettUpdate) -> ConnectionTestResult:
@@ -1105,10 +1114,9 @@ async def test_jackett_connection(payload: JackettUpdate) -> ConnectionTestResul
 
 @router.put(
     "/prowlarr",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_prowlarr_config(payload: ProwlarrUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_prowlarr_config(payload: ProwlarrUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_prowlarr(payload)
     _persist(
         "indexers.prowlarr",
@@ -1119,13 +1127,12 @@ async def update_prowlarr_config(payload: ProwlarrUpdate, user: Any = Depends(cu
             "timeout_seconds": effective.timeout_seconds,
         },
     )
-    await _audit(session, user, "prowlarr.update", f'enabled={payload.enabled} {payload.url}')
+    await _audit(session, user, "prowlarr.update", f"enabled={payload.enabled} {payload.url}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/prowlarr/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_prowlarr_connection(payload: ProwlarrUpdate) -> ConnectionTestResult:
@@ -1134,13 +1141,12 @@ async def test_prowlarr_connection(payload: ProwlarrUpdate) -> ConnectionTestRes
 
 @router.put(
     "/transmission",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
 async def update_transmission_config(
     payload: TransmissionUpdate,
-    user: Any = Depends(current_superuser),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentSuperuser,
+    session: DatabaseSession,
 ) -> IntegrationsPublic:
     effective = _effective_transmission(payload)
     _persist(
@@ -1155,13 +1161,12 @@ async def update_transmission_config(
             "path": effective.path,
         },
     )
-    await _audit(session, user, "transmission.update", f'enabled={payload.enabled} {payload.host}:{payload.port}')
+    await _audit(session, user, "transmission.update", f"enabled={payload.enabled} {payload.host}:{payload.port}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/transmission/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_transmission_connection(
@@ -1172,10 +1177,9 @@ async def test_transmission_connection(
 
 @router.put(
     "/sabnzbd",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_sabnzbd_config(payload: SabnzbdUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_sabnzbd_config(payload: SabnzbdUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_sabnzbd(payload)
     _persist(
         "torrents.sabnzbd",
@@ -1187,25 +1191,23 @@ async def update_sabnzbd_config(payload: SabnzbdUpdate, user: Any = Depends(curr
             "base_path": effective.base_path,
         },
     )
-    await _audit(session, user, "sabnzbd.update", f'enabled={payload.enabled} {payload.host}:{payload.port}')
+    await _audit(session, user, "sabnzbd.update", f"enabled={payload.enabled} {payload.host}:{payload.port}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/sabnzbd/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_sabnzbd_connection(payload: SabnzbdUpdate) -> ConnectionTestResult:
-    return await _run_test(_test_sabnzbd, _effective_sabnzbd(payload), timeout=10)
+    return await _run_test(_test_sabnzbd, _effective_sabnzbd(payload), timeout_seconds=10)
 
 
 @router.put(
     "/notifications/smtp",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_smtp_config(payload: SmtpUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_smtp_config(payload: SmtpUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_smtp(payload)
     _persist(
         "notifications.smtp_config",
@@ -1218,13 +1220,12 @@ async def update_smtp_config(payload: SmtpUpdate, user: Any = Depends(current_su
             "use_tls": effective.use_tls,
         },
     )
-    await _audit(session, user, "notifications.smtp.update", f'{payload.smtp_host}:{payload.smtp_port}')
+    await _audit(session, user, "notifications.smtp.update", f"{payload.smtp_host}:{payload.smtp_port}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/notifications/smtp/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_smtp_connection(payload: SmtpUpdate) -> ConnectionTestResult:
@@ -1233,28 +1234,26 @@ async def test_smtp_connection(payload: SmtpUpdate) -> ConnectionTestResult:
 
 @router.put(
     "/notifications/email",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
 async def update_email_notifications_config(
     payload: EmailNotificationsUpdate,
-    user: Any = Depends(current_superuser),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentSuperuser,
+    session: DatabaseSession,
 ) -> IntegrationsPublic:
     _persist(
         "notifications.email_notifications",
         {"enabled": payload.enabled, "emails": _clean_list(payload.emails)},
     )
-    await _audit(session, user, "notifications.email.update", f'enabled={payload.enabled} recipients={len(payload.emails)}')
+    await _audit(session, user, "notifications.email.update", f"enabled={payload.enabled} recipients={len(payload.emails)}")
     return _public_config(MediaManagerConfig())
 
 
 @router.put(
     "/notifications/gotify",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_gotify_config(payload: GotifyUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_gotify_config(payload: GotifyUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_gotify(payload)
     _persist(
         "notifications.gotify",
@@ -1264,13 +1263,12 @@ async def update_gotify_config(payload: GotifyUpdate, user: Any = Depends(curren
             "api_key": effective.api_key or "",
         },
     )
-    await _audit(session, user, "notifications.gotify.update", f'enabled={payload.enabled} {payload.url}')
+    await _audit(session, user, "notifications.gotify.update", f"enabled={payload.enabled} {payload.url}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/notifications/gotify/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_gotify_connection(payload: GotifyUpdate) -> ConnectionTestResult:
@@ -1279,21 +1277,19 @@ async def test_gotify_connection(payload: GotifyUpdate) -> ConnectionTestResult:
 
 @router.put(
     "/notifications/ntfy",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_ntfy_config(payload: NtfyUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_ntfy_config(payload: NtfyUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     _persist(
         "notifications.ntfy",
         {"enabled": payload.enabled, "url": payload.url},
     )
-    await _audit(session, user, "notifications.ntfy.update", f'enabled={payload.enabled} {payload.url}')
+    await _audit(session, user, "notifications.ntfy.update", f"enabled={payload.enabled} {payload.url}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/notifications/ntfy/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_ntfy_connection(payload: NtfyUpdate) -> ConnectionTestResult:
@@ -1304,10 +1300,9 @@ async def test_ntfy_connection(payload: NtfyUpdate) -> ConnectionTestResult:
 
 @router.put(
     "/notifications/pushover",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_pushover_config(payload: PushoverUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_pushover_config(payload: PushoverUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     effective = _effective_pushover(payload)
     _persist(
         "notifications.pushover",
@@ -1317,13 +1312,12 @@ async def update_pushover_config(payload: PushoverUpdate, user: Any = Depends(cu
             "user": effective.user or "",
         },
     )
-    await _audit(session, user, "notifications.pushover.update", f'enabled={payload.enabled}')
+    await _audit(session, user, "notifications.pushover.update", f"enabled={payload.enabled}")
     return _public_config(MediaManagerConfig())
 
 
 @router.post(
     "/notifications/pushover/test",
-    response_model=ConnectionTestResult,
     dependencies=[Depends(current_superuser)],
 )
 async def test_pushover_connection(payload: PushoverUpdate) -> ConnectionTestResult:
@@ -1332,10 +1326,9 @@ async def test_pushover_connection(payload: PushoverUpdate) -> ConnectionTestRes
 
 @router.put(
     "/scoring-rules",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_scoring_rules(payload: ScoringRulesUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_scoring_rules(payload: ScoringRulesUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     _persist_arrays(
         [
             (
@@ -1375,16 +1368,15 @@ async def update_scoring_rules(payload: ScoringRulesUpdate, user: Any = Depends(
             ),
         ]
     )
-    await _audit(session, user, "scoring_rules.update", f'title={len(payload.title_scoring_rules)} flags={len(payload.indexer_flag_scoring_rules)} sets={len(payload.scoring_rule_sets)}')
+    await _audit(session, user, "scoring_rules.update", f"title={len(payload.title_scoring_rules)} flags={len(payload.indexer_flag_scoring_rules)} sets={len(payload.scoring_rule_sets)}")
     return _public_config(MediaManagerConfig())
 
 
 @router.put(
     "/libraries",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_libraries(payload: LibrariesUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_libraries(payload: LibrariesUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     _persist_arrays(
         [
             (
@@ -1400,21 +1392,18 @@ async def update_libraries(payload: LibrariesUpdate, user: Any = Depends(current
             ),
         ]
     )
-    await _audit(session, user, "libraries.update", f'tv={len(payload.tv_libraries)} movies={len(payload.movie_libraries)}')
+    await _audit(session, user, "libraries.update", f"tv={len(payload.tv_libraries)} movies={len(payload.movie_libraries)}")
     return _public_config(MediaManagerConfig())
 
 
 @router.put(
     "/auth",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
-async def update_auth_config(payload: AuthUpdate, user: Any = Depends(current_superuser), session: AsyncSession = Depends(get_async_session)) -> IntegrationsPublic:
+async def update_auth_config(payload: AuthUpdate, user: CurrentSuperuser, session: DatabaseSession) -> IntegrationsPublic:
     cfg = MediaManagerConfig()
     client_secret = (
-        payload.oidc_client_secret
-        if payload.oidc_client_secret
-        else cfg.auth.openid_connect.client_secret
+        payload.oidc_client_secret or cfg.auth.openid_connect.client_secret
     )
     _persist_sections(
         [
@@ -1459,13 +1448,12 @@ async def update_auth_config(payload: AuthUpdate, user: Any = Depends(current_su
 
 @router.put(
     "/appearance",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
 async def update_appearance_config(
     payload: AppearanceUpdate,
-    user: Any = Depends(current_superuser),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentSuperuser,
+    session: DatabaseSession,
 ) -> IntegrationsPublic:
     _persist(
         "appearance",
@@ -1528,11 +1516,10 @@ _health_cache: dict[str, Any] = {"at": 0.0, "result": None}
 
 @router.get(
     "/health",
-    response_model=HealthPublic,
     dependencies=[Depends(current_superuser)],
 )
 async def integrations_health(
-    session: AsyncSession = Depends(get_async_session),
+    session: DatabaseSession,
 ) -> HealthPublic:
     cached = _health_cache.get("result")
     if cached is not None and time.time() - _health_cache["at"] < 30:
@@ -1540,7 +1527,9 @@ async def integrations_health(
 
     cfg = MediaManagerConfig()
 
-    async def probe(name: str, enabled: bool, coro) -> HealthCheckPublic:
+    async def probe(
+        name: str, enabled: bool, coro: Awaitable[ConnectionTestResult]
+    ) -> HealthCheckPublic:
         if not enabled:
             return HealthCheckPublic(name=name, enabled=False, status="disabled")
         result = await coro
@@ -1561,15 +1550,15 @@ async def integrations_health(
 
     checks = await asyncio.gather(
         probe("qbittorrent", cfg.torrents.qbittorrent.enabled,
-              _run_test(_test_qbittorrent, cfg.torrents.qbittorrent, timeout=8)),
+              _run_test(_test_qbittorrent, cfg.torrents.qbittorrent, timeout_seconds=8)),
         probe("jackett", cfg.indexers.jackett.enabled,
-              _run_test(_test_jackett, cfg.indexers.jackett, timeout=8)),
+              _run_test(_test_jackett, cfg.indexers.jackett, timeout_seconds=8)),
         probe("prowlarr", cfg.indexers.prowlarr.enabled,
-              _run_test(_test_prowlarr, cfg.indexers.prowlarr, timeout=8)),
+              _run_test(_test_prowlarr, cfg.indexers.prowlarr, timeout_seconds=8)),
         probe("transmission", cfg.torrents.transmission.enabled,
-              _run_test(_test_transmission, cfg.torrents.transmission, timeout=8)),
+              _run_test(_test_transmission, cfg.torrents.transmission, timeout_seconds=8)),
         probe("sabnzbd", cfg.torrents.sabnzbd.enabled,
-              _run_test(_test_sabnzbd, cfg.torrents.sabnzbd, timeout=10)),
+              _run_test(_test_sabnzbd, cfg.torrents.sabnzbd, timeout_seconds=10)),
     )
     result = HealthPublic(checks=[db_check, *checks])
     _health_cache["at"] = time.time()
@@ -1579,11 +1568,10 @@ async def integrations_health(
 
 @router.get(
     "/audit",
-    response_model=list[AuditPublic],
     dependencies=[Depends(current_superuser)],
 )
 async def list_audit_log(
-    session: AsyncSession = Depends(get_async_session),
+    session: DatabaseSession,
 ) -> list[AuditPublic]:
     from sqlalchemy import select
 
@@ -1623,8 +1611,9 @@ async def backup_database() -> StreamingResponse:
         env=env,
     )
 
-    async def generate():
-        assert proc.stdout is not None
+    async def generate() -> AsyncGenerator[bytes]:
+        if proc.stdout is None:
+            return
         while True:
             chunk = await proc.stdout.read(65536)
             if not chunk:
@@ -1643,13 +1632,12 @@ async def backup_database() -> StreamingResponse:
 
 @router.post(
     "/backup/config/import",
-    response_model=IntegrationsPublic,
     dependencies=[Depends(current_superuser)],
 )
 async def import_config(
     payload: ConfigImportRequest,
-    user: Any = Depends(current_superuser),
-    session: AsyncSession = Depends(get_async_session),
+    user: CurrentSuperuser,
+    session: DatabaseSession,
 ) -> IntegrationsPublic:
     try:
         tomllib.loads(payload.content)
@@ -1664,17 +1652,15 @@ async def import_config(
     return _public_config(MediaManagerConfig())
 
 
-@router.get(
-    "/download-folder-files",
-    response_model=DownloadFolderFilesPublic,
-    dependencies=[Depends(current_superuser)],
-)
-async def download_folder_files() -> DownloadFolderFilesPublic:
-    root = Path(MediaManagerConfig().misc.torrent_directory)
+def _list_download_folder_files(root: Path) -> list[DownloadFolderFile]:
     files: list[DownloadFolderFile] = []
     if root.exists():
         for dirpath, dirnames, filenames in os.walk(root):
-            depth = len(Path(dirpath).relative_to(root).parts) if Path(dirpath) != root else 0
+            depth = (
+                len(Path(dirpath).relative_to(root).parts)
+                if Path(dirpath) != root
+                else 0
+            )
             if depth >= 3:
                 dirnames[:] = []
             for filename in filenames:
@@ -1695,4 +1681,14 @@ async def download_folder_files() -> DownloadFolderFilesPublic:
             if len(files) >= 1000:
                 break
     files.sort(key=lambda f: f.path.lower())
+    return files
+
+
+@router.get(
+    "/download-folder-files",
+    dependencies=[Depends(current_superuser)],
+)
+async def download_folder_files() -> DownloadFolderFilesPublic:
+    root = Path(MediaManagerConfig().misc.torrent_directory)
+    files = await asyncio.to_thread(_list_download_folder_files, root)
     return DownloadFolderFilesPublic(directory=str(root), files=files)
