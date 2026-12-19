@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy import distinct, func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,6 +29,18 @@ def _load_show_tree():  # noqa: ANN202
     return selectinload(Show.seasons).selectinload(Season.episodes)
 
 
+def _serialize_entity_translations(translations: object) -> dict[str, dict]:
+    if not translations:
+        return {}
+    serialized: dict[str, dict] = {}
+    for language, translation in dict(translations).items():
+        if hasattr(translation, "model_dump"):
+            serialized[language] = translation.model_dump()
+        else:
+            serialized[language] = dict(translation)
+    return serialized
+
+
 class TvRepository(BaseRepository[Show, ShowSchema]):
     """
     Repository for managing TV shows, seasons, and episodes in the database.
@@ -36,13 +50,14 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
     def __init__(self, db: AsyncSession) -> None:
         super().__init__(db, Show, ShowSchema)
 
+    async def get_by_external_id(
+        self, external_id: int, metadata_provider: str
+    ) -> ShowSchema:
+        return await self.get_show_by_external_id(external_id, metadata_provider)
+
     async def get_show_by_id(self, show_id: ShowId) -> ShowSchema:
         try:
-            stmt = (
-                select(Show)
-                .where(Show.id == show_id)
-                .options(_load_show_tree())
-            )
+            stmt = select(Show).where(Show.id == show_id).options(_load_show_tree())
             result = (await self.db.execute(stmt)).unique().scalar_one_or_none()
             if not result:
                 msg = f"Show with id {show_id} not found."
@@ -127,6 +142,15 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
             ended=show.ended,
             original_language=show.original_language,
             imdb_id=show.imdb_id,
+            metadata_language=show.metadata_language,
+            metadata_translations={
+                lang: (
+                    translation.model_dump()
+                    if hasattr(translation, "model_dump")
+                    else translation
+                )
+                for lang, translation in (show.metadata_translations or {}).items()
+            },
             continuous_download=show.continuous_download,
             library=show.library,
             seasons=[
@@ -137,6 +161,9 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
                     external_id=season.external_id,
                     name=season.name,
                     overview=season.overview,
+                    metadata_translations=_serialize_entity_translations(
+                        season.metadata_translations
+                    ),
                     episodes=[
                         Episode(
                             id=episode.id,
@@ -145,6 +172,10 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
                             external_id=episode.external_id,
                             title=episode.title,
                             overview=episode.overview,
+                            air_date=episode.air_date,
+                            metadata_translations=_serialize_entity_translations(
+                                episode.metadata_translations
+                            ),
                         )
                         for episode in season.episodes
                     ],
@@ -326,6 +357,9 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
             external_id=season_data.external_id,
             name=season_data.name,
             overview=season_data.overview,
+            metadata_translations=_serialize_entity_translations(
+                season_data.metadata_translations
+            ),
             episodes=[
                 Episode(
                     id=ep_schema.id,
@@ -333,6 +367,10 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
                     external_id=ep_schema.external_id,
                     title=ep_schema.title,
                     overview=ep_schema.overview,
+                    air_date=ep_schema.air_date,
+                    metadata_translations=_serialize_entity_translations(
+                        ep_schema.metadata_translations
+                    ),
                 )
                 for ep_schema in season_data.episodes
             ],
@@ -370,6 +408,10 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
             external_id=episode_data.external_id,
             title=episode_data.title,
             overview=episode_data.overview,
+            air_date=episode_data.air_date,
+            metadata_translations=_serialize_entity_translations(
+                episode_data.metadata_translations
+            ),
         )
         self.db.add(db_episode)
         try:
@@ -393,23 +435,47 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
         ended: bool | None = None,
         continuous_download: bool | None = None,
         imdb_id: str | None = None,
+        metadata_language: str | None = None,
+        metadata_translations: dict[str, dict] | None = None,
     ) -> ShowSchema:
-        await self.update_media_attributes_base(
-            media_id=show_id,
-            model_class=Show,
-            name=name,
-            overview=overview,
-            year=year,
-            ended=ended,
-            continuous_download=continuous_download,
-            imdb_id=imdb_id,
-        )
-        # Reload with seasons/episodes eagerly; the base returns a schema built
-        # from a non-eager db.get() which can't lazy-load under AsyncSession.
+        db_show = await self.db.get(Show, show_id)
+        if not db_show:
+            msg = f"Show with id {show_id} not found."
+            raise NotFoundError(msg)
+
+        attributes = {
+            "name": name,
+            "overview": overview,
+            "year": year,
+            "ended": ended,
+            "continuous_download": continuous_download,
+            "imdb_id": imdb_id,
+            "metadata_language": metadata_language,
+            "metadata_translations": metadata_translations,
+        }
+        updated = False
+        for key, value in attributes.items():
+            if value is not None and getattr(db_show, key) != value:
+                setattr(db_show, key, value)
+                updated = True
+
+        if updated:
+            try:
+                await self.db.commit()
+            except SQLAlchemyError:
+                await self.db.rollback()
+                raise
+
+        # Reload with seasons/episodes eagerly; a plain db.get(Show) cannot
+        # lazy-load relationships under AsyncSession.
         return await self.get_show_by_id(show_id)
 
     async def update_season_attributes(
-        self, season_id: SeasonId, name: str | None = None, overview: str | None = None
+        self,
+        season_id: SeasonId,
+        name: str | None = None,
+        overview: str | None = None,
+        metadata_translations: dict[str, dict] | None = None,
     ) -> SeasonSchema:
         # selectinload episodes so SeasonSchema.model_validate doesn't trip
         # an implicit lazy load under AsyncSession.
@@ -426,6 +492,12 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
         if overview is not None and db_season.overview != overview:
             db_season.overview = overview
             updated = True
+        if (
+            metadata_translations is not None
+            and db_season.metadata_translations != metadata_translations
+        ):
+            db_season.metadata_translations = metadata_translations
+            updated = True
         if updated:
             try:
                 await self.db.commit()
@@ -440,6 +512,8 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
         episode_id: EpisodeId,
         title: str | None = None,
         overview: str | None = None,
+        air_date: date | None = None,
+        metadata_translations: dict[str, dict] | None = None,
     ) -> EpisodeSchema:
         db_episode = await self.db.get(Episode, episode_id)
         if not db_episode:
@@ -451,6 +525,15 @@ class TvRepository(BaseRepository[Show, ShowSchema]):
             updated = True
         if overview is not None and db_episode.overview != overview:
             db_episode.overview = overview
+            updated = True
+        if air_date is not None and db_episode.air_date != air_date:
+            db_episode.air_date = air_date
+            updated = True
+        if (
+            metadata_translations is not None
+            and db_episode.metadata_translations != metadata_translations
+        ):
+            db_episode.metadata_translations = metadata_translations
             updated = True
         if updated:
             try:

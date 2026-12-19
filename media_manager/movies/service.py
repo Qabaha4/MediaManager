@@ -109,7 +109,9 @@ class MovieService(BaseMediaService[Movie, Movie]):
         public_movie_files = [PublicMovieFile.model_validate(x) for x in movie_files]
         result = []
         for movie_file in public_movie_files:
-            movie_file.imported = await self.movie_file_exists_on_file(movie_file=movie_file)
+            movie_file.imported = await self.movie_file_exists_on_file(
+                movie_file=movie_file
+            )
             result.append(movie_file)
         return result
 
@@ -124,7 +126,9 @@ class MovieService(BaseMediaService[Movie, Movie]):
         :return: A list of indexer query results.
         """
         if search_query_override:
-            return await self.indexer_service.search(query=search_query_override, is_tv=False)
+            return await self.indexer_service.search(
+                query=search_query_override, is_tv=False
+            )
 
         torrents = await self.indexer_service.search_movie(movie=movie)
 
@@ -221,6 +225,7 @@ class MovieService(BaseMediaService[Movie, Movie]):
             name=movie.name,
             year=movie.year,
             metadata_provider=movie.metadata_provider,
+            metadata_translations=movie.metadata_translations,
             torrents=movie_torrents,
         )
 
@@ -250,7 +255,9 @@ class MovieService(BaseMediaService[Movie, Movie]):
         indexer_result = await self.indexer_service.get_result(
             result_id=public_indexer_result_id
         )
-        movie_torrent = await self.torrent_service.download(indexer_result=indexer_result)
+        movie_torrent = await self.torrent_service.download(
+            indexer_result=indexer_result
+        )
         await self.torrent_service.pause_download(torrent=movie_torrent)
         movie_file = MovieFile(
             movie_id=movie.id,

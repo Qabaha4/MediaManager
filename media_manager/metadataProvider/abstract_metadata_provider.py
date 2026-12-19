@@ -11,6 +11,7 @@ log = logging.getLogger(__name__)
 
 class AbstractMetadataProvider(ABC):
     storage_path = MediaManagerConfig().misc.image_directory
+    supports_localized_metadata: bool = False
 
     @property
     @abstractmethod
@@ -31,30 +32,36 @@ class AbstractMetadataProvider(ABC):
 
     @abstractmethod
     async def search_show(
-        self, query: str | None = None
+        self, query: str | None = None, language: str | None = None
     ) -> list[MetaDataProviderSearchResult]:
         raise NotImplementedError()
 
     @abstractmethod
     async def search_movie(
-        self, query: str | None = None
+        self, query: str | None = None, language: str | None = None
     ) -> list[MetaDataProviderSearchResult]:
         raise NotImplementedError()
 
     @abstractmethod
-    async def download_show_poster_image(self, show: Show) -> bool:
+    async def download_show_poster_image(
+        self, show: Show, language: str | None = None
+    ) -> bool:
         """
         Downloads the poster image for a show.
         :param show: The show to download the poster image for.
+        :param language: Optional language code for the localized poster.
         :return: True if the image was downloaded successfully, False otherwise.
         """
         raise NotImplementedError()
 
     @abstractmethod
-    async def download_movie_poster_image(self, movie: Movie) -> bool:
+    async def download_movie_poster_image(
+        self, movie: Movie, language: str | None = None
+    ) -> bool:
         """
-        Downloads the poster image for a show.
-        :param movie: The show to download the poster image for.
+        Downloads the poster image for a movie.
+        :param movie: The movie to download the poster image for.
+        :param language: Optional language code for the localized poster.
         :return: True if the image was downloaded successfully, False otherwise.
         """
         raise NotImplementedError()

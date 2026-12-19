@@ -48,6 +48,12 @@ class BasicConfig(BaseSettings):
     movie_libraries: list[LibraryItem] = []
 
 
+class AppearanceConfig(BaseSettings):
+    preset: str = "screening-room"
+    accent: str = ""
+    radius: float = 0.75
+
+
 class MediaManagerConfig(BaseSettings):
     model_config = SettingsConfigDict(
         toml_file=config_path,
@@ -60,6 +66,7 @@ class MediaManagerConfig(BaseSettings):
     It combines the BasicConfig with any additional configurations needed.
     """
     misc: BasicConfig = BasicConfig()
+    appearance: AppearanceConfig = AppearanceConfig()
     torrents: TorrentConfig = TorrentConfig()
     notifications: NotificationConfig = NotificationConfig()
     metadata: MetadataProviderConfig = MetadataProviderConfig()

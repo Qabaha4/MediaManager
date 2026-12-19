@@ -5,7 +5,7 @@ from media_manager.indexer.schemas import IndexerQueryResult
 from media_manager.movies.schemas import Movie, MovieFile
 from media_manager.torrent.manager import DownloadManager
 from media_manager.torrent.repository import TorrentRepository
-from media_manager.torrent.schemas import Torrent, TorrentId, TorrentStatus
+from media_manager.torrent.schemas import LiveTorrentInfo, Torrent, TorrentId, TorrentStatus
 from media_manager.tv.schemas import EpisodeFile, Show
 
 log = logging.getLogger(__name__)
@@ -130,3 +130,36 @@ class TorrentService:
         return await self.torrent_repository.get_movie_files_of_torrent(
             torrent_id=torrent.id
         )
+
+
+    async def get_live_torrents(self) -> list[LiveTorrentInfo]:
+        """All torrents enriched with live client telemetry where available."""
+        torrents = await self.get_all_torrents()
+        results: list[LiveTorrentInfo] = []
+        for torrent in torrents:
+            info = None
+            try:
+                info = await asyncio.to_thread(
+                    self.download_manager.get_live_info, torrent.hash
+                )
+            except Exception:
+                info = None
+            results.append(
+                LiveTorrentInfo(
+                    id=torrent.id,
+                    title=torrent.title,
+                    status=torrent.status,
+                    quality=torrent.quality,
+                    imported=torrent.imported,
+                    usenet=torrent.usenet,
+                    hash=torrent.hash,
+                    progress=(info or {}).get("progress"),
+                    download_speed=(info or {}).get("download_speed"),
+                    upload_speed=(info or {}).get("upload_speed"),
+                    eta_seconds=(info or {}).get("eta_seconds"),
+                    downloaded_bytes=(info or {}).get("downloaded_bytes"),
+                    total_bytes=(info or {}).get("total_bytes"),
+                    state=(info or {}).get("state"),
+                )
+            )
+        return results

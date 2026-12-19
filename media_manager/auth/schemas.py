@@ -26,3 +26,4 @@ class AdminUserCreate(BaseModel):
 class AuthMetadata(BaseModel):
     oauth_providers: list[str]
     registration_enabled: bool
+    forgot_password_enabled: bool = True

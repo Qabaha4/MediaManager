@@ -9,6 +9,7 @@ from media_manager.metadataProvider.abstract_metadata_provider import (
     AbstractMetadataProvider,
 )
 from media_manager.metadataProvider.schemas import MetaDataProviderSearchResult
+from media_manager.metadataProvider.utils import parse_air_date
 from media_manager.movies.schemas import Movie
 from media_manager.tv.schemas import Episode, Season, SeasonNumber, Show
 
@@ -29,9 +30,7 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
         return response.json()
 
     async def __get_season(self, show_id: int) -> dict:
-        response = await _client.get(
-            url=f"{self.url}/tv/seasons/{show_id}", timeout=60
-        )
+        response = await _client.get(url=f"{self.url}/tv/seasons/{show_id}", timeout=60)
         return response.json()
 
     async def __search_tv(self, query: str) -> dict:
@@ -59,14 +58,18 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
         return response.json()
 
     @override
-    async def download_show_poster_image(self, show: Show) -> bool:
+    async def download_show_poster_image(
+        self, show: Show, language: str | None = None
+    ) -> bool:
         show_metadata = await self.__get_show(show_id=show.external_id)
+        poster_language = language or "en"
 
         if show_metadata["image"] is not None:
             await media_manager.metadataProvider.utils.download_poster_image(
                 storage_path=self.storage_path,
                 poster_url=show_metadata["image"],
                 uuid=show.id,
+                language=poster_language,
             )
             log.debug("Successfully downloaded poster image for show " + show.name)
             return True
@@ -109,6 +112,9 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
                     number=episode["number"],
                     external_id=episode["id"],
                     title=episode["name"],
+                    air_date=parse_air_date(
+                        episode.get("airedOn") or episode.get("aired")
+                    ),
                 )
                 for episode in s["episodes"]
             ]
@@ -130,12 +136,13 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
             metadata_provider=self.name,
             seasons=seasons,
             ended=False,
+            metadata_language=language,
             imdb_id=imdb_id,
         )
 
     @override
     async def search_show(
-        self, query: str | None = None
+        self, query: str | None = None, language: str | None = None
     ) -> list[MetaDataProviderSearchResult]:
         if query:
             results = await self.__search_tv(query=query)
@@ -194,7 +201,7 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
 
     @override
     async def search_movie(
-        self, query: str | None = None
+        self, query: str | None = None, language: str | None = None
     ) -> list[MetaDataProviderSearchResult]:
         if query:
             results = await self.__search_movie(query=query)
@@ -260,18 +267,22 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
         return formatted_results
 
     @override
-    async def download_movie_poster_image(self, movie: Movie) -> bool:
+    async def download_movie_poster_image(
+        self, movie: Movie, language: str | None = None
+    ) -> bool:
         movie_metadata = await self.__get_movie(movie.external_id)
+        poster_language = language or "en"
 
         if movie_metadata["image"] is not None:
             await media_manager.metadataProvider.utils.download_poster_image(
                 storage_path=self.storage_path,
                 poster_url=movie_metadata["image"],
                 uuid=movie.id,
+                language=poster_language,
             )
-            log.info("Successfully downloaded poster image for show " + movie.name)
+            log.info("Successfully downloaded poster image for movie " + movie.name)
             return True
-        log.warning(f"image for show {movie.name} could not be downloaded")
+        log.warning(f"image for movie {movie.name} could not be downloaded")
         return False
 
     @override
@@ -300,5 +311,6 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
             year=movie.get("year"),
             external_id=movie["id"],
             metadata_provider=self.name,
+            metadata_language=language,
             imdb_id=imdb_id,
         )

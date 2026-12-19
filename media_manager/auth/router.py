@@ -120,8 +120,10 @@ async def admin_create_user(
 
 @auth_metadata_router.get("/auth/metadata", status_code=status.HTTP_200_OK)
 def get_auth_metadata() -> AuthMetadata:
+    cfg = MediaManagerConfig().auth
     providers = [openid_config.name] if openid_config.enabled else []
     return AuthMetadata(
         oauth_providers=providers,
-        registration_enabled=auth_config.registration_enabled,
+        registration_enabled=cfg.registration_enabled,
+        forgot_password_enabled=cfg.forgot_password_enabled,
     )

@@ -45,12 +45,13 @@ async def search_metadata_providers_for_a_show(
     tv_metadata_service: tv_metadata_service_dep,
     query: str,
     metadata_provider: metadata_provider_dep,
+    language: str | None = None,
 ) -> list[MetaDataProviderSearchResult]:
     """
     Search for a show on the configured metadata provider.
     """
     return await tv_metadata_service.search_for_show(
-        query=query, metadata_provider=metadata_provider
+        query=query, metadata_provider=metadata_provider, language=language
     )
 
 
@@ -61,12 +62,13 @@ async def search_metadata_providers_for_a_show(
 async def get_recommended_shows(
     tv_metadata_service: tv_metadata_service_dep,
     metadata_provider: metadata_provider_dep,
+    language: str | None = None,
 ) -> list[MetaDataProviderSearchResult]:
     """
     Get a list of recommended/popular shows from the metadata provider.
     """
     return await tv_metadata_service.get_popular_shows(
-        metadata_provider=metadata_provider
+        metadata_provider=metadata_provider, language=language
     )
 
 
@@ -231,14 +233,15 @@ async def update_shows_metadata(
     tv_metadata_service: tv_metadata_service_dep,
     tv_service: tv_service_dep,
     metadata_provider: metadata_provider_dep,
+    language: str | None = None,
 ) -> PublicShow:
     """
-    Update a show's metadata from the provider.
+    Update a show's metadata from the provider, optionally in a specific language.
     """
-    await tv_metadata_service.update_show_metadata(
-        db_show=show, metadata_provider=metadata_provider
+    updated_show = await tv_metadata_service.update_show_metadata(
+        db_show=show, metadata_provider=metadata_provider, language=language
     )
-    return await tv_service.get_public_show_by_id(show=show)
+    return await tv_service.get_public_show_by_id(show=updated_show or show)
 
 
 @router.post(

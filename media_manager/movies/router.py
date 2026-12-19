@@ -42,12 +42,13 @@ async def search_for_movie(
     query: str,
     movie_metadata_service: movie_metadata_service_dep,
     metadata_provider: metadata_provider_dep,
+    language: str | None = None,
 ) -> list[MetaDataProviderSearchResult]:
     """
     Search for a movie on the configured metadata provider.
     """
     return await movie_metadata_service.search_for_movie(
-        query=query, metadata_provider=metadata_provider
+        query=query, metadata_provider=metadata_provider, language=language
     )
 
 
@@ -58,12 +59,13 @@ async def search_for_movie(
 async def get_popular_movies(
     movie_metadata_service: movie_metadata_service_dep,
     metadata_provider: metadata_provider_dep,
+    language: str | None = None,
 ) -> list[MetaDataProviderSearchResult]:
     """
     Get a list of recommended/popular movies from the metadata provider.
     """
     return await movie_metadata_service.get_popular_movies(
-        metadata_provider=metadata_provider
+        metadata_provider=metadata_provider, language=language
     )
 
 
@@ -224,6 +226,33 @@ async def delete_a_movie(
         delete_files_on_disk=delete_files_on_disk,
         delete_torrents=delete_torrents,
     )
+
+
+@router.post(
+    "/{movie_id}/metadata",
+    dependencies=[Depends(current_active_user)],
+)
+async def update_movie_metadata(
+    movie: movie_dep,
+    movie_service: movie_service_dep,
+    movie_metadata_service: movie_metadata_service_dep,
+    metadata_provider: metadata_provider_dep,
+    language: str | None = None,
+) -> PublicMovie:
+    """
+    Update a movie's metadata from the provider, optionally in a specific language.
+    """
+    updated_movie = await movie_metadata_service.update_movie_metadata(
+        db_movie=movie,
+        metadata_provider=metadata_provider,
+        language=language,
+    )
+    if updated_movie is None:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY,
+            "Could not fetch metadata from the provider.",
+        )
+    return await movie_service.get_public_movie_by_id(movie=updated_movie)
 
 
 @router.post(

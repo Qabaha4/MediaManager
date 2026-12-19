@@ -1,6 +1,7 @@
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import JSON, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from media_manager.torrent.models import Quality
@@ -19,6 +20,10 @@ class MediaMixin:
     year: Mapped[int | None]
     library: Mapped[str] = mapped_column(default="Default")
     original_language: Mapped[str | None] = mapped_column(default=None)
+    metadata_language: Mapped[str | None] = mapped_column(default=None)
+    metadata_translations: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON, default=dict, nullable=True
+    )
     imdb_id: Mapped[str | None] = mapped_column(default=None)
 
 

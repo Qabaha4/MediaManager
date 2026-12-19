@@ -8,7 +8,7 @@ from media_manager.torrent.dependencies import (
     torrent_repository_dep,
     torrent_service_dep,
 )
-from media_manager.torrent.schemas import Torrent, TorrentStatus
+from media_manager.torrent.schemas import LiveTorrentInfo, Torrent, TorrentStatus
 
 router = APIRouter()
 
@@ -20,6 +20,37 @@ router = APIRouter()
 )
 async def get_all_torrents(service: torrent_service_dep) -> list[Torrent]:
     return await service.get_all_torrents()
+
+
+@router.get(
+    "/live",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(current_active_user)],
+)
+async def get_live_torrents(service: torrent_service_dep) -> list[LiveTorrentInfo]:
+    return await service.get_live_torrents()
+
+
+@router.post(
+    "/{torrent_id}/pause",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(current_superuser)],
+)
+async def pause_torrent_download(
+    service: torrent_service_dep, torrent: torrent_dep
+) -> None:
+    await service.pause_download(torrent=torrent)
+
+
+@router.post(
+    "/{torrent_id}/resume",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(current_superuser)],
+)
+async def resume_torrent_download(
+    service: torrent_service_dep, torrent: torrent_dep
+) -> None:
+    await service.resume_download(torrent=torrent)
 
 
 @router.get("/{torrent_id}", status_code=status.HTTP_200_OK)

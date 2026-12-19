@@ -40,3 +40,22 @@ class Torrent(BaseModel):
     imported: bool
     hash: str
     usenet: bool = False
+
+
+class LiveTorrentInfo(BaseModel):
+    """A torrent plus live download-client telemetry (when available)."""
+
+    id: TorrentId
+    title: str
+    status: TorrentStatus
+    quality: Quality
+    imported: bool
+    usenet: bool
+    hash: str
+    progress: float | None = None  # 0..1
+    download_speed: int | None = None  # bytes/sec
+    upload_speed: int | None = None  # bytes/sec
+    eta_seconds: int | None = None
+    downloaded_bytes: int | None = None
+    total_bytes: int | None = None
+    state: str | None = None

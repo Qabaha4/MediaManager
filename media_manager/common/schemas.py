@@ -1,9 +1,16 @@
 import uuid
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from media_manager.torrent.models import Quality
+
+
+class MediaTranslation(BaseModel):
+    name: str
+    overview: str = ""
+    year: int | None = None
+    has_poster: bool = False
 
 
 class BaseMedia(BaseModel):
@@ -17,7 +24,14 @@ class BaseMedia(BaseModel):
     metadata_provider: str
     library: str = "Default"
     original_language: str | None = None
+    metadata_language: str | None = None
+    metadata_translations: dict[str, MediaTranslation] = Field(default_factory=dict)
     imdb_id: str | None = None
+
+    @field_validator("metadata_translations", mode="before")
+    @classmethod
+    def _default_metadata_translations(cls, value: object) -> object:
+        return value or {}
 
 
 class BaseMediaFile(BaseModel):

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, TypeVar
 
 from media_manager.common.repository import BaseRepository
+from media_manager.common.schemas import MediaTranslation
 from media_manager.exceptions import InvalidConfigError, NotFoundError
 from media_manager.indexer.service import IndexerService
 from media_manager.metadataProvider.abstract_metadata_provider import (
@@ -171,33 +172,83 @@ class BaseMetadataService[T, S]:
         else:
             return True
 
+    @staticmethod
+    def _translation_from_media(media: S) -> dict:
+        return {
+            "name": media.name,
+            "overview": media.overview,
+            "year": media.year,
+            "has_poster": False,
+        }
+
+    @staticmethod
+    def _serialize_translations(translations: object) -> dict[str, dict]:
+        if not translations:
+            return {}
+        serialized: dict[str, dict] = {}
+        for language, translation in dict(translations).items():
+            if hasattr(translation, "model_dump"):
+                serialized[language] = translation.model_dump()
+            else:
+                serialized[language] = dict(translation)
+        return serialized
+
     async def add_media_base(
         self,
         external_id: int,
-        metadata_provider: AbstractMetadataProvider,  # noqa: ARG002
+        metadata_provider: AbstractMetadataProvider,
         get_metadata_func: Callable[..., Awaitable[S]],
         save_func: Callable[[S], Awaitable[S]],
-        download_poster_func: Callable[[S], Awaitable[bool]],
+        download_poster_func: Callable[..., Awaitable[bool]],
         language: str | None = None,
     ) -> S:
-        media_with_metadata = await get_metadata_func(external_id, language=language)
-        if not media_with_metadata:
-            raise NotFoundError
+        requested_language = (language or "en").lower()
+        languages = ["en"]
+        if (
+            getattr(metadata_provider, "supports_localized_metadata", False)
+            and requested_language not in languages
+        ):
+            languages.append(requested_language)
 
-        saved_media = await save_func(media_with_metadata)
-        await download_poster_func(saved_media)
-        return saved_media
+        fetched: dict[str, S] = {}
+        for target_language in languages:
+            media = await get_metadata_func(external_id, language=target_language)
+            if not media:
+                raise NotFoundError
+            fetched[target_language] = media
+
+        # English is always the base record; extra languages live in translations.
+        media_with_metadata = fetched["en"]
+        translations = {
+            lang: self._translation_from_media(media) for lang, media in fetched.items()
+        }
+        for target_language in translations:
+            poster_downloaded = await download_poster_func(
+                media_with_metadata, language=target_language
+            )
+            translations[target_language]["has_poster"] = bool(poster_downloaded)
+
+        media_with_metadata.metadata_translations = {
+            lang: MediaTranslation(**translation)
+            for lang, translation in translations.items()
+        }
+        media_with_metadata.metadata_language = "en"
+        self._apply_related_translations(media_with_metadata, fetched)
+        return await save_func(media_with_metadata)
+
+    def _apply_related_translations(self, media: S, fetched: dict[str, S]) -> None:
+        """Hook for media types with nested localized records (seasons/episodes)."""
+        return
 
     async def search_for_media_base(
         self,
         query: str,
         metadata_provider: AbstractMetadataProvider,
-        search_func: Callable[
-            [str | None], Awaitable[list[MetaDataProviderSearchResult]]
-        ],
+        search_func: Callable[..., Awaitable[list[MetaDataProviderSearchResult]]],
         get_by_external_id_func: Callable[..., Awaitable[S]],
+        language: str | None = None,
     ) -> list[MetaDataProviderSearchResult]:
-        results = await search_func(query)
+        results = await search_func(query, language=language)
         for result in results:
             if await self.check_if_exists(
                 external_id=result.external_id, metadata_provider=metadata_provider.name
@@ -218,11 +269,10 @@ class BaseMetadataService[T, S]:
     async def get_popular_media_base(
         self,
         metadata_provider: AbstractMetadataProvider,
-        search_func: Callable[
-            [str | None], Awaitable[list[MetaDataProviderSearchResult]]
-        ],
+        search_func: Callable[..., Awaitable[list[MetaDataProviderSearchResult]]],
+        language: str | None = None,
     ) -> list[MetaDataProviderSearchResult]:
-        results = await search_func(None)
+        results = await search_func(None, language=language)
         return [
             r
             for r in results

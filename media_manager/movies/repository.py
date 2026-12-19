@@ -147,6 +147,8 @@ class MovieRepository(BaseRepository[Movie, MovieSchema]):
         overview: str | None = None,
         year: int | None = None,
         imdb_id: str | None = None,
+        metadata_language: str | None = None,
+        metadata_translations: dict[str, dict] | None = None,
     ) -> MovieSchema:
         return await self.update_media_attributes_base(
             media_id=movie_id,
@@ -155,4 +157,6 @@ class MovieRepository(BaseRepository[Movie, MovieSchema]):
             overview=overview,
             year=year,
             imdb_id=imdb_id,
+            metadata_language=metadata_language,
+            metadata_translations=metadata_translations,
         )

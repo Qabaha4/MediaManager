@@ -37,4 +37,12 @@ class NotificationService:
 
         internal_notification = Notification(message=f"{title}: {message}", read=False)
         await self.save_notification(internal_notification)
+
+        # Best-effort Web Push to installed PWAs / subscribed browsers.
+        try:
+            from media_manager.push import send_push_to_all
+
+            await send_push_to_all(title, message)
+        except Exception:  # noqa: BLE001, S110 - push must never break notifications
+            pass
         return

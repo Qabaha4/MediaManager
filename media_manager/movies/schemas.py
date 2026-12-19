@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from media_manager.common.schemas import BaseMedia, BaseMediaFile
+from media_manager.common.schemas import BaseMedia, BaseMediaFile, MediaTranslation
 from media_manager.torrent.models import Quality
 from media_manager.torrent.schemas import TorrentId, TorrentStatus
 
@@ -45,4 +45,5 @@ class RichMovieTorrent(BaseModel):
     name: str
     year: int | None
     metadata_provider: str
+    metadata_translations: dict[str, MediaTranslation] = Field(default_factory=dict)
     torrents: list[MovieTorrent]

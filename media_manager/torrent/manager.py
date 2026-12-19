@@ -142,3 +142,51 @@ class DownloadManager:
 
         client = self._get_appropriate_client(torrent)
         client.resume_torrent(torrent)
+
+
+    def get_live_info(self, torrent_hash: str) -> dict | None:
+        """Best-effort live telemetry for a torrent hash from the active client."""
+        client = self._torrent_client
+        if client is None:
+            return None
+        try:
+            if client.name == "qbittorrent":
+                client.api_client.auth_log_in()
+                try:
+                    info_list = client.api_client.torrents_info(torrent_hashes=torrent_hash)
+                finally:
+                    client.api_client.auth_log_out()
+                if not info_list:
+                    return None
+                info = info_list[0]
+                eta = info.get("eta")
+                return {
+                    "progress": info.get("progress"),
+                    "download_speed": info.get("dlspeed"),
+                    "upload_speed": info.get("upspeed"),
+                    "eta_seconds": eta if isinstance(eta, int) and eta >= 0 else None,
+                    "downloaded_bytes": info.get("downloaded"),
+                    "total_bytes": info.get("size"),
+                    "state": info.get("state"),
+                }
+            if client.name == "transmission":
+                torrent = client._client.get_torrent(torrent_hash)  # noqa: SLF001
+                if torrent is None:
+                    return None
+                progress = getattr(torrent, "percent_done", None)
+                if progress is None:
+                    progress = getattr(torrent, "progress", None)
+                eta = getattr(torrent, "eta", None)
+                return {
+                    "progress": progress,
+                    "download_speed": getattr(torrent, "rate_download", None) or getattr(torrent, "download_speed", None),
+                    "upload_speed": getattr(torrent, "rate_upload", None) or getattr(torrent, "upload_speed", None),
+                    "eta_seconds": eta if isinstance(eta, (int, float)) and eta >= 0 else None,
+                    "downloaded_bytes": getattr(torrent, "downloaded_ever", None),
+                    "total_bytes": getattr(torrent, "total_size", None),
+                    "state": getattr(torrent, "status", None),
+                }
+        except Exception:
+            log.debug("get_live_info failed for %s", torrent_hash, exc_info=True)
+            return None
+        return None

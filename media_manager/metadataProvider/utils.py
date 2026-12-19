@@ -1,4 +1,5 @@
 import asyncio
+from datetime import date
 from pathlib import Path
 from uuid import UUID
 
@@ -21,13 +22,24 @@ def _process_image(image_file_path: Path, content: bytes) -> None:
 
 
 async def download_poster_image(
-    storage_path: Path, poster_url: str, uuid: UUID
+    storage_path: Path, poster_url: str, uuid: UUID, language: str | None = None
 ) -> bool:
     async with httpx.AsyncClient(timeout=60.0) as client:
         res = await client.get(poster_url)
 
     if res.status_code == 200:
-        image_file_path = storage_path.joinpath(str(uuid)).with_suffix(".jpg")
+        stem = f"{uuid}.{language}" if language else str(uuid)
+        image_file_path = storage_path / f"{stem}.jpg"
         await asyncio.to_thread(_process_image, image_file_path, res.content)
         return True
     return False
+
+
+def parse_air_date(value: object) -> date | None:
+    """Parse an air date (YYYY-MM-DD) from TMDB/TVDB payloads, tolerating junk."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return date.fromisoformat(value.strip()[:10])
+    except ValueError:
+        return None

@@ -1,10 +1,11 @@
 import typing
 import uuid
+from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from media_manager.common.schemas import BaseMedia, BaseMediaFile
+from media_manager.common.schemas import BaseMedia, BaseMediaFile, MediaTranslation
 from media_manager.torrent.models import Quality
 from media_manager.torrent.schemas import TorrentId, TorrentStatus
 
@@ -16,6 +17,16 @@ SeasonNumber = typing.NewType("SeasonNumber", int)
 EpisodeNumber = typing.NewType("EpisodeNumber", int)
 
 
+class SeasonTranslation(BaseModel):
+    name: str = ""
+    overview: str = ""
+
+
+class EpisodeTranslation(BaseModel):
+    title: str = ""
+    overview: str | None = None
+
+
 class Episode(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -24,6 +35,13 @@ class Episode(BaseModel):
     external_id: int
     title: str
     overview: str | None = None
+    air_date: date | None = None
+    metadata_translations: dict[str, EpisodeTranslation] = Field(default_factory=dict)
+
+    @field_validator("metadata_translations", mode="before")
+    @classmethod
+    def _default_metadata_translations(cls, value: object) -> object:
+        return value or {}
 
 
 class Season(BaseModel):
@@ -36,8 +54,14 @@ class Season(BaseModel):
     overview: str
 
     external_id: int
+    metadata_translations: dict[str, SeasonTranslation] = Field(default_factory=dict)
 
     episodes: list[Episode]
+
+    @field_validator("metadata_translations", mode="before")
+    @classmethod
+    def _default_metadata_translations(cls, value: object) -> object:
+        return value or {}
 
 
 class Show(BaseMedia):
@@ -79,6 +103,7 @@ class RichShowTorrent(BaseModel):
     name: str
     year: int | None
     metadata_provider: str
+    metadata_translations: dict[str, MediaTranslation] = Field(default_factory=dict)
     torrents: list[RichSeasonTorrent]
 
 
@@ -90,8 +115,15 @@ class PublicEpisode(BaseModel):
     downloaded: bool = False
     title: str
     overview: str | None = None
+    air_date: date | None = None
 
     external_id: int
+    metadata_translations: dict[str, EpisodeTranslation] = Field(default_factory=dict)
+
+    @field_validator("metadata_translations", mode="before")
+    @classmethod
+    def _default_metadata_translations(cls, value: object) -> object:
+        return value or {}
 
 
 class PublicSeason(BaseModel):
@@ -105,8 +137,14 @@ class PublicSeason(BaseModel):
     overview: str
 
     external_id: int
+    metadata_translations: dict[str, SeasonTranslation] = Field(default_factory=dict)
 
     episodes: list[PublicEpisode]
+
+    @field_validator("metadata_translations", mode="before")
+    @classmethod
+    def _default_metadata_translations(cls, value: object) -> object:
+        return value or {}
 
 
 class PublicShow(BaseModel):
@@ -124,5 +162,12 @@ class PublicShow(BaseModel):
     ended: bool = False
     continuous_download: bool = False
     library: str
+    metadata_language: str | None = None
+    metadata_translations: dict[str, MediaTranslation] = Field(default_factory=dict)
 
     seasons: list[PublicSeason]
+
+    @field_validator("metadata_translations", mode="before")
+    @classmethod
+    def _default_metadata_translations(cls, value: object) -> object:
+        return value or {}

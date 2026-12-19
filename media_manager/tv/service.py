@@ -98,10 +98,14 @@ class TvService(BaseMediaService[Show, Show]):
                     log.info(f"Deleted show directory: {show_dir}")
 
             if delete_torrents:
-                torrents = await self.tv_repository.get_torrents_by_show_id(show_id=show.id)
+                torrents = await self.tv_repository.get_torrents_by_show_id(
+                    show_id=show.id
+                )
                 for torrent in torrents:
                     try:
-                        await self.torrent_service.cancel_download(torrent, delete_files=True)
+                        await self.torrent_service.cancel_download(
+                            torrent, delete_files=True
+                        )
                         await self.torrent_service.delete_torrent(torrent_id=torrent.id)
                         log.info(f"Deleted torrent: {torrent.hash}")
                     except Exception:
@@ -149,7 +153,9 @@ class TvService(BaseMediaService[Show, Show]):
         """
 
         if search_query_override:
-            return await self.indexer_service.search(query=search_query_override, is_tv=True)
+            return await self.indexer_service.search(
+                query=search_query_override, is_tv=True
+            )
 
         show = await self.tv_repository.get_show_by_id(show_id=show_id)
 
@@ -338,7 +344,9 @@ class TvService(BaseMediaService[Show, Show]):
         :param show: The show.
         :return: A rich show torrent.
         """
-        show_torrents = await self.tv_repository.get_torrents_by_show_id(show_id=show.id)
+        show_torrents = await self.tv_repository.get_torrents_by_show_id(
+            show_id=show.id
+        )
         rich_season_torrents = []
         for show_torrent in show_torrents:
             seasons = await self.tv_repository.get_seasons_by_torrent_id(
@@ -372,6 +380,7 @@ class TvService(BaseMediaService[Show, Show]):
             name=show.name,
             year=show.year,
             metadata_provider=show.metadata_provider,
+            metadata_translations=show.metadata_translations,
             torrents=rich_season_torrents,
         )
 
@@ -401,7 +410,9 @@ class TvService(BaseMediaService[Show, Show]):
         indexer_result = await self.indexer_service.get_result(
             result_id=public_indexer_result_id
         )
-        show_torrent = await self.torrent_service.download(indexer_result=indexer_result)
+        show_torrent = await self.torrent_service.download(
+            indexer_result=indexer_result
+        )
         await self.torrent_service.pause_download(torrent=show_torrent)
 
         try:

@@ -1,6 +1,8 @@
+from datetime import date
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, PrimaryKeyConstraint, UniqueConstraint
+from sqlalchemy import JSON, Date, ForeignKey, PrimaryKeyConstraint, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from media_manager.common.models import MediaFileMixin, MediaMixin
@@ -31,6 +33,9 @@ class Season(Base):
     external_id: Mapped[int]
     name: Mapped[str]
     overview: Mapped[str]
+    metadata_translations: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON, default=dict, nullable=True
+    )
 
     show: Mapped["Show"] = relationship(back_populates="seasons")
     episodes: Mapped[list["Episode"]] = relationship(
@@ -49,6 +54,10 @@ class Episode(Base):
     external_id: Mapped[int]
     title: Mapped[str]
     overview: Mapped[str | None] = mapped_column(nullable=True)
+    air_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    metadata_translations: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON, default=dict, nullable=True
+    )
 
     season: Mapped["Season"] = relationship(back_populates="episodes")
     episode_files = relationship(

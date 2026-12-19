@@ -112,7 +112,7 @@ class Jackett(GenericIndexer, TorznabMixin):
 
         return IndexerInfo(
             supports_tv_search=tv_search_available,
-            supports_tv_search_imdb="tmdbid" in tv_search_capabilities,
+            supports_tv_search_imdb="imdbid" in tv_search_capabilities,
             supports_tv_search_tmdb="tmdbid" in tv_search_capabilities,
             supports_tv_search_tvdb="tvdbid" in tv_search_capabilities,
             supports_tv_search_season="season" in tv_search_capabilities,
@@ -127,6 +127,19 @@ class Jackett(GenericIndexer, TorznabMixin):
         self, indexer: str, session: requests.Session, params: dict
     ) -> dict[str, str]:
         query_params = {"apikey": self.api_key, "t": params["t"]}
+
+        # Jackett's aggregate "all" indexer narrows the queried indexers down
+        # to those that support every supplied identifier parameter. Passing
+        # e.g. imdbid/tmdbid therefore silently drops every configured indexer
+        # that only understands free-text queries (the typical case for
+        # public trackers). Always search "all" by text instead.
+        if indexer == "all":
+            query_params["q"] = params["q"]
+            if "season" in params:
+                query_params["season"] = params["season"]
+            if "ep" in params:
+                query_params["ep"] = params["ep"]
+            return query_params
 
         search_capabilities = self.__get_search_capabilities(
             indexer=indexer, session=session
@@ -153,9 +166,9 @@ class Jackett(GenericIndexer, TorznabMixin):
                 raise RuntimeError(msg)
             if search_capabilities.supports_movie_search_imdb and "imdbid" in params:
                 query_params["imdbid"] = params["imdbid"]
-            elif search_capabilities.supports_tv_search_tvdb and "tvdbid" in params:
+            elif search_capabilities.supports_movie_search_tvdb and "tvdbid" in params:
                 query_params["tvdbid"] = params["tvdbid"]
-            elif search_capabilities.supports_tv_search_tmdb and "tmdbid" in params:
+            elif search_capabilities.supports_movie_search_tmdb and "tmdbid" in params:
                 query_params["tmdbid"] = params["tmdbid"]
             else:
                 query_params["q"] = params["q"]

@@ -29,6 +29,14 @@ path = "/data/tv/live-action"  # Change this to match your actual TV shows locat
 name = "Documentary"
 path = "/data/movies/documentary"  # Change this to match your actual movies location
 
+[appearance]
+# Admin-controlled theme: screening-room | midnight | emerald | rosewood | violet | slate
+preset = "screening-room"
+# Optional custom accent hex color (empty = use the preset accent)
+accent = ""
+# Corner radius in rem (0 = square, 0.75 = default, 1.5 = very round)
+radius = 0.75
+
 [database]
 host = "db"
 port = 5432
@@ -38,6 +46,7 @@ dbname = "MediaManager"
 
 [auth]
 email_password_resets = false # if true, you also need to set up SMTP (notifications.smtp_config)
+forgot_password_enabled = true # set to false to hide and disable the forgot-password flow
 
 token_secret = "CHANGE_ME_GENERATE_RANDOM_STRING" # generate a random string with "openssl rand -hex 32", e.g. here https://www.cryptool.org/en/cto/openssl/
 session_lifetime = 86400  # this is how long you will be logged in after loggin in, in seconds

@@ -22,6 +22,7 @@ _client = httpx.AsyncClient(timeout=30.0)
 
 class TmdbMetadataProvider(AbstractMetadataProvider):
     name = "tmdb"
+    supports_localized_metadata = True
 
     def __init__(self) -> None:
         config = MediaManagerConfig().metadata.tmdb
@@ -39,6 +40,12 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         """
         if original_language and original_language in self.primary_languages:
             return original_language
+        return self.default_language
+
+    def __resolve_fetch_language(self, language: str | None) -> str:
+        """Use an explicitly requested language, otherwise the configured default."""
+        if language:
+            return language
         return self.default_language
 
     async def __get_show_metadata(
@@ -104,13 +111,16 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                 )
             raise
 
-    async def __search_tv(self, query: str, page: int) -> dict:
+    async def __search_tv(
+        self, query: str, page: int, language: str | None = None
+    ) -> dict:
         try:
             response = await _client.get(
                 url=f"{self.url}/tv/search",
                 params={
                     "query": query,
                     "page": page,
+                    "language": self.__resolve_fetch_language(language),
                 },
                 timeout=60,
             )
@@ -125,11 +135,11 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                 )
             raise
 
-    async def __get_trending_tv(self) -> dict:
+    async def __get_trending_tv(self, language: str | None = None) -> dict:
         try:
             response = await _client.get(
                 url=f"{self.url}/tv/trending",
-                params={"language": self.default_language},
+                params={"language": self.__resolve_fetch_language(language)},
                 timeout=60,
             )
             response.raise_for_status()
@@ -183,13 +193,16 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                 )
             raise
 
-    async def __search_movie(self, query: str, page: int) -> dict:
+    async def __search_movie(
+        self, query: str, page: int, language: str | None = None
+    ) -> dict:
         try:
             response = await _client.get(
                 url=f"{self.url}/movies/search",
                 params={
                     "query": query,
                     "page": page,
+                    "language": self.__resolve_fetch_language(language),
                 },
                 timeout=60,
             )
@@ -204,11 +217,11 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                 )
             raise
 
-    async def __get_trending_movies(self) -> dict:
+    async def __get_trending_movies(self, language: str | None = None) -> dict:
         try:
             response = await _client.get(
                 url=f"{self.url}/movies/trending",
-                params={"language": self.default_language},
+                params={"language": self.__resolve_fetch_language(language)},
                 timeout=60,
             )
             response.raise_for_status()
@@ -223,25 +236,32 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             raise
 
     @override
-    async def download_show_poster_image(self, show: Show) -> bool:
-        # Determine which language to use based on show's original_language
-        language = self.__get_language_param(show.original_language)
+    async def download_show_poster_image(
+        self, show: Show, language: str | None = None
+    ) -> bool:
+        poster_language = self.__resolve_fetch_language(language)
 
-        # Fetch metadata in the appropriate language to get localized poster
+        # Fetch metadata in the requested language to get its localized poster
         show_metadata = await self.__get_show_metadata(
-            show.external_id, language=language
+            show.external_id, language=poster_language
         )
 
         # downloading the poster
         # all pictures from TMDB should already be jpeg, so no need to convert
-        if show_metadata["poster_path"] is not None:
+        if show_metadata.get("poster_path") is not None:
             poster_url = (
                 "https://image.tmdb.org/t/p/original" + show_metadata["poster_path"]
             )
             if await media_manager.metadataProvider.utils.download_poster_image(
-                storage_path=self.storage_path, poster_url=poster_url, uuid=show.id
+                storage_path=self.storage_path,
+                poster_url=poster_url,
+                uuid=show.id,
+                language=poster_language,
             ):
-                log.info("Successfully downloaded poster image for show " + show.name)
+                log.info(
+                    f"Successfully downloaded {poster_language} poster image for show "
+                    + show.name
+                )
             else:
                 log.warning(f"download for image of show {show.name} failed")
                 return False
@@ -266,10 +286,10 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         # If language not provided, fetch once to determine original language
         if language is None:
             show_metadata = await self.__get_show_metadata(show_id)
-            language = show_metadata.get("original_language")
-
-        # Determine which language to use for metadata
-        language = self.__get_language_param(language)
+            language = self.__get_language_param(show_metadata.get("original_language"))
+        else:
+            # Explicitly requested language (e.g. from the UI locale) wins.
+            language = self.__resolve_fetch_language(language)
 
         # Fetch show metadata in the appropriate language
         show_metadata = await self.__get_show_metadata(show_id, language=language)
@@ -296,7 +316,11 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                     Episode(
                         external_id=int(episode["id"]),
                         title=episode["name"],
+                        overview=episode.get("overview"),
                         number=EpisodeNumber(episode["episode_number"]),
+                        air_date=media_manager.metadataProvider.utils.parse_air_date(
+                            episode.get("air_date")
+                        ),
                     )
                     for episode in season_metadata["episodes"]
                 ],
@@ -317,12 +341,16 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             metadata_provider=self.name,
             ended=show_metadata["status"] in ENDED_STATUS,
             original_language=show_metadata.get("original_language"),
+            metadata_language=language,
             imdb_id=imdb_id,
         )
 
     @override
     async def search_show(
-        self, query: str | None = None, max_pages: int = 5
+        self,
+        query: str | None = None,
+        max_pages: int = 5,
+        language: str | None = None,
     ) -> list[MetaDataProviderSearchResult]:
         """
         Search for shows using TMDB API.
@@ -330,10 +358,12 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         """
         results = []
         if query is None:
-            results = (await self.__get_trending_tv())["results"]
+            results = (await self.__get_trending_tv(language=language))["results"]
         else:
             for page_number in range(1, max_pages + 1):
-                result_page = await self.__search_tv(query=query, page=page_number)
+                result_page = await self.__search_tv(
+                    query=query, page=page_number, language=language
+                )
 
                 if not result_page["results"]:
                     break
@@ -396,10 +426,12 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         # If language not provided, fetch once to determine original language
         if language is None:
             movie_metadata = await self.__get_movie_metadata(movie_id=movie_id)
-            language = movie_metadata.get("original_language")
-
-        # Determine which language to use for metadata
-        language = self.__get_language_param(language)
+            language = self.__get_language_param(
+                movie_metadata.get("original_language")
+            )
+        else:
+            # Explicitly requested language (e.g. from the UI locale) wins.
+            language = self.__resolve_fetch_language(language)
 
         # Fetch movie metadata in the appropriate language
         movie_metadata = await self.__get_movie_metadata(
@@ -421,12 +453,16 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             year=year,
             metadata_provider=self.name,
             original_language=movie_metadata.get("original_language"),
+            metadata_language=language,
             imdb_id=imdb_id,
         )
 
     @override
     async def search_movie(
-        self, query: str | None = None, max_pages: int = 5
+        self,
+        query: str | None = None,
+        max_pages: int = 5,
+        language: str | None = None,
     ) -> list[MetaDataProviderSearchResult]:
         """
         Search for movies using TMDB API.
@@ -434,10 +470,12 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         """
         results = []
         if query is None:
-            results = (await self.__get_trending_movies())["results"]
+            results = (await self.__get_trending_movies(language=language))["results"]
         else:
             for page_number in range(1, max_pages + 1):
-                result_page = await self.__search_movie(query=query, page=page_number)
+                result_page = await self.__search_movie(
+                    query=query, page=page_number, language=language
+                )
 
                 if not result_page["results"]:
                     break
@@ -484,25 +522,32 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         return formatted_results
 
     @override
-    async def download_movie_poster_image(self, movie: Movie) -> bool:
-        # Determine which language to use based on movie's original_language
-        language = self.__get_language_param(movie.original_language)
+    async def download_movie_poster_image(
+        self, movie: Movie, language: str | None = None
+    ) -> bool:
+        poster_language = self.__resolve_fetch_language(language)
 
-        # Fetch metadata in the appropriate language to get localized poster
+        # Fetch metadata in the requested language to get its localized poster
         movie_metadata = await self.__get_movie_metadata(
-            movie_id=movie.external_id, language=language
+            movie_id=movie.external_id, language=poster_language
         )
 
         # downloading the poster
         # all pictures from TMDB should already be jpeg, so no need to convert
-        if movie_metadata["poster_path"] is not None:
+        if movie_metadata.get("poster_path") is not None:
             poster_url = (
                 "https://image.tmdb.org/t/p/original" + movie_metadata["poster_path"]
             )
             if await media_manager.metadataProvider.utils.download_poster_image(
-                storage_path=self.storage_path, poster_url=poster_url, uuid=movie.id
+                storage_path=self.storage_path,
+                poster_url=poster_url,
+                uuid=movie.id,
+                language=poster_language,
             ):
-                log.info("Successfully downloaded poster image for movie " + movie.name)
+                log.info(
+                    f"Successfully downloaded {poster_language} poster image for movie "
+                    + movie.name
+                )
             else:
                 log.warning(f"download for image of movie {movie.name} failed")
                 return False

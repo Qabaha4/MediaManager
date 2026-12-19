@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -19,13 +20,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from psycopg.errors import UniqueViolation
 from sqlalchemy.exc import IntegrityError
-from starlette.responses import FileResponse, RedirectResponse
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse
 from taskiq.receiver import Receiver
 from taskiq_fastapi import populate_dependency_context
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 import media_manager.movies.router as movies_router
 import media_manager.torrent.router as torrent_router
+from media_manager.admin_config import router as admin_config_router
+from media_manager.auth.passkey import router as passkey_router
+from media_manager.push import router as push_router
+from media_manager.theme import router as theme_router
 import media_manager.tv.router as tv_router
 from media_manager.auth.router import (
     auth_metadata_router,
@@ -134,7 +139,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
 
 app = FastAPI(root_path=BASE_PATH, lifespan=lifespan)
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
-origins = config.misc.cors_urls
+origins = [o for o in config.misc.cors_urls if o.strip() != "*"]
+if len(origins) != len(config.misc.cors_urls):
+    log.warning("Removed wildcard '*' from CORS origins (not allowed with credentials)")
 log.info(f"CORS URLs activated for following origins: {origins}")
 app.add_middleware(
     CORSMiddleware,
@@ -143,6 +150,43 @@ app.add_middleware(
     allow_methods=["GET", "PUT", "POST", "DELETE", "PATCH", "HEAD", "OPTIONS"],
 )
 app.add_middleware(CorrelationIdMiddleware, header_name="X-Correlation-ID")
+
+
+class _LoginRateLimitMiddleware:
+    """Minimal in-memory rate limiter for login endpoints (30/min/IP)."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+        self.hits: dict[tuple[str, str], list[float]] = {}
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope.get("type") != "http" or scope.get("method") != "POST":
+            return await self.app(scope, receive, send)
+        path: str = scope.get("path", "")
+        if not (
+            "/auth/cookie/login" in path
+            or "/auth/jwt/login" in path
+            or "/auth/passkey/login/verify" in path
+        ):
+            return await self.app(scope, receive, send)
+        headers = dict(scope.get("headers") or [])
+        forwarded = headers.get(b"x-forwarded-for", b"").decode(errors="ignore").split(",")[0].strip()
+        client = scope.get("client") or ("unknown", 0)
+        key = (forwarded or str(client[0]), path)
+        now = time.time()
+        recent = [ts for ts in self.hits.get(key, []) if now - ts < 60]
+        recent.append(now)
+        self.hits[key] = recent
+        if len(recent) > 30:
+            response = JSONResponse(
+                {"detail": "Too many login attempts — try again in a minute."},
+                status_code=429,
+            )
+            return await response(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+app.add_middleware(_LoginRateLimitMiddleware)
 api_app = APIRouter(prefix="/api/v1")
 
 
@@ -171,6 +215,14 @@ def reject_if_registration_disabled() -> None:
         )
 
 
+def reject_if_forgot_password_disabled() -> None:
+    if not config.auth.forgot_password_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Password reset is disabled.",
+        )
+
+
 api_app.include_router(
     fastapi_users.get_register_router(UserRead, UserCreate),
     prefix="/auth",
@@ -178,7 +230,10 @@ api_app.include_router(
     dependencies=[Depends(reject_if_registration_disabled)],
 )
 api_app.include_router(
-    fastapi_users.get_reset_password_router(), prefix="/auth", tags=["auth"]
+    fastapi_users.get_reset_password_router(),
+    prefix="/auth",
+    tags=["auth"],
+    dependencies=[Depends(reject_if_forgot_password_disabled)],
 )
 api_app.include_router(
     fastapi_users.get_verify_router(UserRead), prefix="/auth", tags=["auth"]
@@ -200,6 +255,12 @@ api_app.include_router(movies_router.router, prefix="/movies", tags=["movie"])
 api_app.include_router(
     notification_router, prefix="/notification", tags=["notification"]
 )
+api_app.include_router(
+    admin_config_router, prefix="/admin/config", tags=["admin-config"]
+)
+api_app.include_router(theme_router, tags=["theme"])
+api_app.include_router(passkey_router, prefix="/auth/passkey", tags=["passkey"])
+api_app.include_router(push_router, prefix="/push", tags=["push"])
 
 # serve static image files
 app.mount(

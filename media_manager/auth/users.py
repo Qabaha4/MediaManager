@@ -1,4 +1,5 @@
 import contextlib
+import os
 import logging
 import uuid
 from collections.abc import AsyncGenerator
@@ -235,11 +236,12 @@ class RedirectingCookieTransport(CookieTransport):
 
 
 bearer_transport = BearerTransport(tokenUrl="auth/jwt/login")
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes")
 cookie_transport = CookieTransport(
-    cookie_max_age=LIFETIME, cookie_samesite="lax", cookie_secure=False
+    cookie_max_age=LIFETIME, cookie_samesite="lax", cookie_secure=COOKIE_SECURE
 )
 openid_cookie_transport = RedirectingCookieTransport(
-    cookie_max_age=LIFETIME, cookie_samesite="lax", cookie_secure=False
+    cookie_max_age=LIFETIME, cookie_samesite="lax", cookie_secure=COOKIE_SECURE
 )
 
 bearer_auth_backend = AuthenticationBackend(

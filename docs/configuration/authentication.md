@@ -19,6 +19,8 @@ All authentication settings are configured in the `[auth]` section of your `conf
   A list of email addresses for administrator accounts. This is required.
 * `email_password_resets`\
   Enables password resets via email. Default is `false`.
+* `forgot_password_enabled`\
+  Enables the forgot-password flow (login link, forgot/reset password pages and reset API). Set to `false` to hide and disable it entirely. Default is `true`.
 * `registration_enabled`\
   Allows new users to sign up for an account. Default is `false`.
 
@@ -73,6 +75,7 @@ token_secret = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6"
 session_lifetime = 604800  # 1 week
 admin_emails = ["admin@example.com", "manager@example.com"]
 email_password_resets = true
+forgot_password_enabled = true
 registration_enabled = false
 
 [auth.openid_connect]
