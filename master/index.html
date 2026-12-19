@@ -1,0 +1,2293 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="next" href="installation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>MediaManager Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="custom.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#screenshots" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="." title="MediaManager Documentation" class="md-header__button md-logo" aria-label="MediaManager Documentation" data-md-component="logo">
+      
+  <img src="assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MediaManager Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Welcome
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="black"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="." title="MediaManager Documentation" class="md-nav__button md-logo" aria-label="MediaManager Documentation" data-md-component="logo">
+      
+  <img src="assets/logo.svg" alt="logo">
+
+    </a>
+    MediaManager Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Welcome
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="." class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Welcome
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#screenshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screenshots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-new-in-this-fork" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's New in This Fork
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What&#39;s New in This Fork">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bilingual-ui-localized-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bilingual UI &amp; localized metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redesigned-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Redesigned interface
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#admin-settings-from-the-web-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admin settings from the web UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security &amp; authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#downloads-notifications-pwa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads, notifications &amp; PWA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-backend-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other backend improvements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Features
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Start (Docker)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quick Start (Docker)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-download-the-compose-file-and-example-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Download the compose file and example config
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-edit-configconfigtoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Edit config/config.toml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#update-to-the-latest-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update to the latest image
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-publish-the-docker-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build &amp; Publish the Docker Image
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build &amp; Publish the Docker Image">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#option-a-build-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option A — Build locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-b-publish-a-multi-architecture-image-to-ghcr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option B — Publish a multi-architecture image to GHCR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-c-publish-to-docker-hub-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option C — Publish to Docker Hub (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#automatic-builds-with-github-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automatic builds with GitHub Actions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration Highlights
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration Highlights">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#appearance-server-wide-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [appearance] — server-wide theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auth-forgot-password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [auth] — forgot password
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-push-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web Push keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configuration-file-environment-overrides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration file &amp; environment overrides
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credits-license" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credits &amp; License
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="installation/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation/flakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nix Flakes [Community]
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="importing-existing-media/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Importing existing media
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="configuration/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/authentication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/download-clients/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Download Clients
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/indexers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/scoring-rulesets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring Rulesets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/custom-libraries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Libraries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Advanced Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="advanced-features/qbittorrent-category/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    qBittorrent Category
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="advanced-features/url-prefix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    URL Prefix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="advanced-features/metadata-provider-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metadata Provider Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="advanced-features/custom-port/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom port
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="advanced-features/follow-symlinks-in-frontend-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Follow symlinks in frontend files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="advanced-features/disable-startup-ascii-art/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Disable startup ascii art
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="screenshots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Screenshots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing to MediaManager
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing to MediaManager
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing-to-mediamanager/developer-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing-to-mediamanager/documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#screenshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screenshots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-new-in-this-fork" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's New in This Fork
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What&#39;s New in This Fork">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bilingual-ui-localized-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bilingual UI &amp; localized metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redesigned-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Redesigned interface
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#admin-settings-from-the-web-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admin settings from the web UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security &amp; authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#downloads-notifications-pwa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads, notifications &amp; PWA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-backend-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other backend improvements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Features
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Start (Docker)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quick Start (Docker)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-download-the-compose-file-and-example-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Download the compose file and example config
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-edit-configconfigtoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Edit config/config.toml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#update-to-the-latest-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update to the latest image
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-publish-the-docker-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build &amp; Publish the Docker Image
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build &amp; Publish the Docker Image">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#option-a-build-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option A — Build locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-b-publish-a-multi-architecture-image-to-ghcr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option B — Publish a multi-architecture image to GHCR
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-c-publish-to-docker-hub-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option C — Publish to Docker Hub (optional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#automatic-builds-with-github-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automatic builds with GitHub Actions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration Highlights
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration Highlights">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#appearance-server-wide-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [appearance] — server-wide theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auth-forgot-password" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [auth] — forgot password
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#web-push-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web Push keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configuration-file-environment-overrides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration file &amp; environment overrides
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credits-license" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credits &amp; License
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<div align="center">
+  <img src="docs/assets/logo-with-text.svg" alt="MediaManager" width="680" />
+  <h1>MediaManager — Bilingual Fork (English / العربية)</h1>
+  <p>
+    A personal fork of <a href="https://github.com/maxdorninger/MediaManager">maxdorninger/MediaManager</a>
+    with a fully bilingual Arabic/English interface, localized metadata, a redesigned UI,
+    runtime admin settings and modern authentication.
+  </p>
+  <p>
+    <a href="#screenshots"><strong>Screenshots</strong></a>
+    &middot;
+    <a href="#whats-new-in-this-fork"><strong>Fork Features</strong></a>
+    &middot;
+    <a href="#quick-start-docker"><strong>Docker Quick Start</strong></a>
+    &middot;
+    <a href="#build--publish-the-docker-image"><strong>Build &amp; Publish</strong></a>
+  </p>
+  <p>
+    <img alt="Fork: Qabaha4" src="https://img.shields.io/badge/fork-Qabaha4-blue">
+    <img alt="UI: English & Arabic" src="https://img.shields.io/badge/UI-English%20%7C%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-green">
+    <img alt="Docker image: GHCR" src="https://img.shields.io/badge/image-ghcr.io%2Fqabaha4%2Fmediamanager-2496ED">
+    <img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-lightgrey">
+  </p>
+</div>
+
+<blockquote>
+<p>واجهة عربية/إنجليزية كاملة مع دعم RTL، بيانات وصفية مترجمة، إعدادات أدمن من الواجهة، مفاتيح مرور (Passkeys)، إشعارات Web Push، وصفحة تنزيلات مباشرة.</p>
+</blockquote>
+<hr />
+<h2 id="screenshots">Screenshots</h2>
+<table>
+<thead>
+<tr>
+<th>Dashboard — English &amp; dark mode</th>
+<th>Dashboard — Arabic &amp; light mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Dashboard in English, dark theme" src="docs/assets/screenshots/dashboard-dark.jpg" /></td>
+<td><img alt="Dashboard in Arabic, light theme" src="docs/assets/screenshots/dashboard-arabic-light.jpg" /></td>
+</tr>
+<tr>
+<td><strong>Admin appearance editor</strong></td>
+<td><strong>Live downloads</strong></td>
+</tr>
+<tr>
+<td><img alt="Admin appearance settings" src="docs/assets/screenshots/admin-appearance.jpg" /></td>
+<td><img alt="Live downloads page" src="docs/assets/screenshots/downloads-live.jpg" /></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="whats-new-in-this-fork">What's New in This Fork</h2>
+<h3 id="bilingual-ui-localized-metadata">Bilingual UI &amp; localized metadata</h3>
+<ul>
+<li><strong>Full English/Arabic interface</strong> with automatic RTL/LTR layout (<code>dir="rtl"</code> for Arabic), a compact language switcher, persisted locale and translated dialogs, validation messages and navigation.</li>
+<li><strong>Localized metadata storage</strong> for movies, shows, seasons and episodes. English remains the canonical base record while translations are stored in <code>metadata_translations</code> JSON columns (added through Alembic migrations).</li>
+<li><strong>TMDB &amp; TVDB localization</strong>: language-aware search, recommendations and metadata refresh, plus localized poster files (<code>{uuid}.{language}.jpg</code>).</li>
+<li><strong>Season/episode translations</strong> including localized titles, overviews and air dates, with actions on media pages to load missing metadata in the current UI language.</li>
+<li><strong>Metadata language</strong> follows the selected UI language; use the metadata refresh button on a movie, show, season or episode page to fetch missing translations.</li>
+</ul>
+<h3 id="redesigned-interface">Redesigned interface</h3>
+<ul>
+<li>New token-driven design system with bundled fonts, refined spacing, radii, shadows, animations and reduced-motion support.</li>
+<li><strong>Light/dark mode</strong> with clear, solid surfaces (no blurry backgrounds) and smooth color-token transitions when switching modes.</li>
+<li><strong>Admin-controlled appearance</strong>: six presets (<code>screening-room</code>, <code>midnight</code>, <code>emerald</code>, <code>rosewood</code>, <code>violet</code>, <code>slate</code>), optional custom accent color (with automatic contrast foreground) and corner-radius slider, with live preview.</li>
+<li>Redesigned sidebar, dashboard hero, media cards, library stats, dialogs, tables, login/signup shell and About page.</li>
+<li>Responsive mobile layout with bottom navigation, plus a <strong>command palette</strong> (<code>Cmd/Ctrl + K</code>).</li>
+</ul>
+<h3 id="admin-settings-from-the-web-ui">Admin settings from the web UI</h3>
+<p>Superusers can configure most of MediaManager without editing files by hand:
+- <strong>Appearance</strong>: presets, accent color, corner radius, live preview, save/discard/reset.
+- <strong>Integrations</strong>: qBittorrent, Jackett, Prowlarr, Transmission and SABnzbd with per-service connection tests.
+- <strong>Notifications</strong>: SMTP/email, Gotify, Ntfy and Pushover with connection tests.
+- <strong>Scoring rules</strong>: title keywords, indexer flags and scoring rulesets.
+- <strong>Libraries &amp; auth</strong>: custom TV/movie libraries, OIDC, registration and the <strong>forgot-password toggle</strong>.
+- <strong>System</strong>: integration health checks, database backup download, <code>config.toml</code> import, download-folder file listing and an audit log of admin changes.
+- Changes are validated, persisted atomically back to <code>config.toml</code> (secrets are never returned and blank secrets keep the stored value) and recorded in the audit log.</p>
+<h3 id="security-authentication">Security &amp; authentication</h3>
+<ul>
+<li><strong>Passkeys (WebAuthn)</strong>: register/manage passkeys in account settings and sign in with a passkey from the login page.</li>
+<li><strong>Forgot-password guard</strong>: <code>[auth] forgot_password_enabled = false</code> hides the UI flow and rejects reset endpoints with <code>403</code>.</li>
+<li><strong>Login rate limiting</strong> (30 attempts per minute per IP) and hardened CORS handling (wildcard origins are not used with credentialed requests).</li>
+<li>Optional <code>COOKIE_SECURE</code> support for HTTPS deployments.</li>
+</ul>
+<h3 id="downloads-notifications-pwa">Downloads, notifications &amp; PWA</h3>
+<ul>
+<li><strong>Live Downloads page</strong> with progress, download/upload speeds, ETA, transferred size, auto-refresh, search, pause/resume and delete from qBittorrent or Transmission.</li>
+<li><strong>Web Push notifications</strong> via VAPID keys (generated automatically at <code>config/vapid_keys.json</code>) with subscription management in settings; push delivery is wired into the notification service.</li>
+<li><strong>PWA support</strong>: web manifest, icons and a service worker for an offline app shell and push handling.</li>
+<li>Refreshed notifications page and torrent tables with localized statuses.</li>
+</ul>
+<h3 id="other-backend-improvements">Other backend improvements</h3>
+<ul>
+<li>Live torrent telemetry endpoint (<code>GET /api/v1/torrent/live</code>) and admin pause/resume endpoints.</li>
+<li>Improved Jackett integration: broader capability checks and reliable free-text queries to the aggregate indexer so trackers without ID support are not skipped.</li>
+<li>New Alembic migrations for passkeys/push subscriptions/audit log/episode air dates and localized metadata.</li>
+</ul>
+<hr />
+<h2 id="core-features">Core Features</h2>
+<ul>
+<li>Manage, discover and automate your TV and movie libraries from one interface.</li>
+<li>Movie and TV metadata from <strong>TMDB</strong> and <strong>TVDB</strong>.</li>
+<li>Download clients: <strong>qBittorrent</strong>, <strong>Transmission</strong> and <strong>SABnzbd</strong>.</li>
+<li>Indexers: <strong>Prowlarr</strong> and <strong>Jackett</strong>.</li>
+<li>Notifications: Email/SMTP, Gotify, Ntfy, Pushover and Web Push.</li>
+<li>Authentication: local accounts, <strong>Passkeys/WebAuthn</strong>, and <strong>OpenID Connect (OAuth 2.0)</strong>.</li>
+<li>Custom libraries, title/flag scoring rules and rulesets.</li>
+<li>Import existing media and automatic post-processing/renaming.</li>
+<li>Docker-first deployment with a TOML configuration file and environment-variable overrides.</li>
+<li>PostgreSQL database with Alembic migrations.</li>
+</ul>
+<hr />
+<h2 id="quick-start-docker">Quick Start (Docker)</h2>
+<p>The fork publishes a ready-to-use image (no local code or build required):</p>
+<div class="highlight"><pre><span></span><code>ghcr.io/qabaha4/mediamanager:latest
+</code></pre></div>
+<h3 id="1-download-the-compose-file-and-example-config">1. Download the compose file and example config</h3>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/mediamanager<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/mediamanager
+
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>docker-compose.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>https://raw.githubusercontent.com/Qabaha4/MediaManager/master/docker-compose.yaml
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>config
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>config/config.toml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>https://raw.githubusercontent.com/Qabaha4/MediaManager/master/config.example.toml
+</code></pre></div>
+<h3 id="2-edit-configconfigtoml">2. Edit <code>config/config.toml</code></h3>
+<p>At minimum set:
+- <code>[misc]</code> → <code>frontend_url</code>, <code>cors_urls</code> and your <code>image_directory</code>, <code>tv_directory</code>, <code>movie_directory</code>, <code>torrent_directory</code> paths.
+- <code>[auth]</code> → <code>admin_emails</code> and a random <code>token_secret</code> (<code>openssl rand -hex 32</code>).</p>
+<p>Make sure the media paths in <code>docker-compose.yaml</code> match your <code>config.toml</code>.</p>
+<h3 id="3-start">3. Start</h3>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+<p>Open <strong>http://localhost:8000</strong> and sign in.</p>
+<h3 id="update-to-the-latest-image">Update to the latest image</h3>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>pull
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+<blockquote>
+<p><strong>Note:</strong> If <code>docker pull ghcr.io/qabaha4/mediamanager:latest</code> fails with access denied, the GHCR package is still private. Make it public once under <strong>GitHub → your profile → Packages → mediamanager → Package settings → Change visibility → Public</strong>, or log in with <code>docker login ghcr.io</code>. You can also trigger a fresh build manually from the repository's <strong>Actions</strong> tab.</p>
+</blockquote>
+<hr />
+<h2 id="build-publish-the-docker-image">Build &amp; Publish the Docker Image</h2>
+<p>The repository includes a multi-stage <code>Dockerfile</code> that builds the SvelteKit frontend (Node 24) and bundles it with the Python 3.13 backend. The GitHub Actions workflow <strong>Build and Push Backend Docker Image</strong> automatically builds <code>linux/amd64</code> and <code>linux/arm64</code> images and pushes them to GHCR.</p>
+<h3 id="option-a-build-locally">Option A — Build locally</h3>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Qabaha4/MediaManager.git
+<span class="nb">cd</span><span class="w"> </span>MediaManager
+
+<span class="c1"># Build the final production stage</span>
+docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>ghcr.io/qabaha4/mediamanager:latest<span class="w"> </span>.
+
+<span class="c1"># Run it with the compose file</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</code></pre></div>
+<p>Optional build arguments:
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build-arg<span class="w"> </span><span class="nv">VERSION</span><span class="o">=</span><span class="nb">local</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build-arg<span class="w"> </span><span class="nv">BASE_PATH</span><span class="o">=</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>ghcr.io/qabaha4/mediamanager:local<span class="w"> </span>.
+</code></pre></div></p>
+<h3 id="option-b-publish-a-multi-architecture-image-to-ghcr">Option B — Publish a multi-architecture image to GHCR</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Log in with a GitHub token that has write:packages (or use `gh auth token`)</span>
+<span class="nb">echo</span><span class="w"> </span>YOUR_GITHUB_TOKEN<span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span>Qabaha4<span class="w"> </span>--password-stdin
+
+<span class="c1"># One-time builder setup</span>
+docker<span class="w"> </span>buildx<span class="w"> </span>create<span class="w"> </span>--use<span class="w"> </span>--name<span class="w"> </span>mediamanager-builder
+
+<span class="c1"># Build and push for both amd64 and arm64</span>
+docker<span class="w"> </span>buildx<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--platform<span class="w"> </span>linux/amd64,linux/arm64<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build-arg<span class="w"> </span><span class="nv">VERSION</span><span class="o">=</span>latest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>ghcr.io/qabaha4/mediamanager:latest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--push<span class="w"> </span>.
+</code></pre></div>
+<p>After pushing, open the package on GitHub and set its visibility to <strong>Public</strong> so anyone can <code>docker pull</code> it without an account.</p>
+<h3 id="option-c-publish-to-docker-hub-optional">Option C — Publish to Docker Hub (optional)</h3>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>login
+
+docker<span class="w"> </span>buildx<span class="w"> </span>build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--platform<span class="w"> </span>linux/amd64,linux/arm64<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build-arg<span class="w"> </span><span class="nv">VERSION</span><span class="o">=</span>latest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-t<span class="w"> </span>YOUR_DOCKERHUB_USER/mediamanager:latest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--push<span class="w"> </span>.
+</code></pre></div>
+<p>Then change the image in <code>docker-compose.yaml</code> to <code>YOUR_DOCKERHUB_USER/mediamanager:latest</code>. Anyone can now run the stack with just the compose file and a config file — no source code or local build needed.</p>
+<h3 id="automatic-builds-with-github-actions">Automatic builds with GitHub Actions</h3>
+<ul>
+<li>Pushing changes to <code>master</code> (touching backend, frontend, Dockerfile, dependencies or the workflow) builds and publishes <code>master</code>, <code>dev-&lt;date&gt;-&lt;run&gt;</code>, <code>sha-&lt;commit&gt;</code> and <code>latest</code> tags.</li>
+<li>Publishing a GitHub <strong>release</strong> (or pushing a <code>v*</code> tag) publishes semver tags and updates <code>latest</code>.</li>
+<li>You can also run <strong>Actions → Build and Push Backend Docker Image → Run workflow</strong> manually.</li>
+<li>Images are published to <code>ghcr.io/&lt;owner&gt;/mediamanager</code> (for this fork: <code>ghcr.io/qabaha4/mediamanager</code>).</li>
+</ul>
+<hr />
+<h2 id="configuration-highlights">Configuration Highlights</h2>
+<h3 id="appearance-server-wide-theme"><code>[appearance]</code> — server-wide theme</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[appearance]</span>
+<span class="n">preset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"screening-room"</span><span class="w"> </span><span class="c1"># screening-room | midnight | emerald | rosewood | violet | slate</span>
+<span class="n">accent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">""</span><span class="w">               </span><span class="c1"># optional hex color, e.g. "#c07a2c"</span>
+<span class="n">radius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.75</span><span class="w">             </span><span class="c1"># 0.0 (square) to 1.5 (very round)</span>
+</code></pre></div>
+<p>The current theme is exposed publicly at <code>GET /api/v1/theme</code> so every browser applies the admin's chosen appearance. Admins can change it live from <strong>Settings → Appearance</strong>.</p>
+<h3 id="auth-forgot-password"><code>[auth]</code> — forgot password</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[auth]</span>
+<span class="n">forgot_password_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="c1"># default: show the forgot-password flow</span>
+</code></pre></div>
+<p>Set to <code>false</code> to hide the forgot-password link/pages and reject reset API requests.</p>
+<h3 id="web-push-keys">Web Push keys</h3>
+<p>VAPID keys are generated automatically on first use in the config directory (<code>config/vapid_keys.json</code>). Keep this file when backing up or migrating your config so existing push subscriptions keep working.</p>
+<h3 id="configuration-file-environment-overrides">Configuration file &amp; environment overrides</h3>
+<ul>
+<li><code>config.toml</code> lives in the directory mounted to <code>/app/config</code> (default <code>CONFIG_DIR=/app/config</code>).</li>
+<li>Most settings can now be edited in <strong>Dashboard → Settings</strong>; manual edits to <code>config.toml</code> still work.</li>
+<li>Every config value can also be set with environment variables using the <code>MEDIAMANAGER_</code> prefix and <code>__</code> for nesting, e.g. <code>MEDIAMANAGER_AUTH__TOKEN_SECRET</code>.</li>
+<li>See <a href="config.example.toml"><code>config.example.toml</code></a> and the <a href="docs/"><code>docs/</code></a> folder for the full inherited configuration reference.</li>
+</ul>
+<hr />
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="docs/configuration/README.md">Configuration overview</a></li>
+<li><a href="docs/configuration/authentication.md">Authentication</a></li>
+<li><a href="docs/installation/docker.md">Docker Compose installation</a></li>
+<li><a href="https://maxdorninger.github.io/MediaManager/">Upstream documentation</a></li>
+</ul>
+<hr />
+<h2 id="credits-license">Credits &amp; License</h2>
+<p>This project is a fork of <a href="https://github.com/maxdorninger/MediaManager">maxdorninger/MediaManager</a>. Thanks to Maximilian Dorninger and all upstream contributors for the original project and documentation.</p>
+<p>Distributed under the <strong>AGPL 3.0</strong> license. See <a href="LICENSE"><code>LICENSE</code></a> for details.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+        
+          
+          <a href="installation/" class="md-footer__link md-footer__link--next" aria-label="Next: Installation Guide">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Installation Guide
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "content.code.copy", "navigation.footer"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
