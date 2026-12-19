@@ -154,7 +154,7 @@
 					<a
 						href={action.href}
 						target="_blank"
-						rel="noreferrer"
+						rel="external noreferrer"
 						class="after:absolute after:inset-0 focus-visible:outline-none"
 					>
 						{action.title}
@@ -165,7 +165,7 @@
 					<a
 						href={action.secondaryHref}
 						target="_blank"
-						rel="noreferrer"
+						rel="external noreferrer"
 						class="relative z-10 mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline focus-visible:outline-none"
 					>
 						<Github class="size-3.5" />
@@ -303,7 +303,7 @@
 				<a
 					href={sponsor.href}
 					target="_blank"
-					rel="noreferrer"
+					rel="external noreferrer"
 					title={sponsor.name}
 					class="transition-[translate,scale,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 				>

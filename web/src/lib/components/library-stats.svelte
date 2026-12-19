@@ -36,7 +36,9 @@
 	<section class="grid gap-4 md:grid-cols-3" aria-label={t('libstats.aria')}>
 		<Card.Root class="p-5">
 			<div class="mb-4 flex items-baseline justify-between gap-3">
-				<h3 class="font-display text-base font-semibold tracking-tight">{t('libstats.moviesByDecade')}</h3>
+				<h3 class="font-display text-base font-semibold tracking-tight">
+					{t('libstats.moviesByDecade')}
+				</h3>
 				<span class="telemetry text-muted-foreground">{movies.length}</span>
 			</div>
 			{#if byDecade.length === 0}
@@ -94,7 +96,9 @@
 
 		<Card.Root class="p-5">
 			<div class="mb-4 flex items-baseline justify-between gap-3">
-				<h3 class="font-display text-base font-semibold tracking-tight">{t('libstats.byLibrary')}</h3>
+				<h3 class="font-display text-base font-semibold tracking-tight">
+					{t('libstats.byLibrary')}
+				</h3>
 				<span class="telemetry text-muted-foreground">{movies.length + shows.length}</span>
 			</div>
 			{#if byLibrary.length === 0}

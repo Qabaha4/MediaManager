@@ -19,6 +19,7 @@
 	} = $props();
 </script>
 
+<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href is passed pre-resolved by callers -->
 <a {href} class="media-card group">
 	<div class="media-card-surface">
 		<div class="relative overflow-hidden bg-muted">

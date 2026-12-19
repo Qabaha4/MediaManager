@@ -25,14 +25,13 @@ import requests
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
-
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from media_manager.auth.db import AuditLog
 from media_manager.auth.users import current_superuser
-from media_manager.database import get_async_session
 from media_manager.config import MediaManagerConfig, config_path
+from media_manager.database import get_async_session
 from media_manager.indexer.config import JackettConfig, ProwlarrConfig
 from media_manager.notification.config import (
     EmailConfig,
@@ -435,7 +434,7 @@ class ConnectionTestResult(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-def _toml_value(value: bool | int | float | str | list[str]) -> str:
+def _toml_value(value: bool | float | str | list[str]) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, (int, float)):
@@ -488,17 +487,17 @@ def _write_validated(updated: str, label: str) -> None:
     fd, tmp_name = tempfile.mkstemp(
         dir=str(path.parent), prefix=".config-", suffix=".toml.tmp"
     )
+    tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as tmp:
             tmp.write(updated)
-        os.replace(tmp_name, path)
+        tmp_path.replace(path)
         try:
-            os.chmod(path, 0o600)  # config contains secrets
+            path.chmod(0o600)  # config contains secrets
         except OSError:
             pass
     except BaseException:
-        if os.path.exists(tmp_name):
-            os.unlink(tmp_name)
+        tmp_path.unlink(missing_ok=True)
         raise
 
     try:
@@ -705,7 +704,7 @@ def _effective_qbittorrent(payload: QbittorrentUpdate) -> QbittorrentConfig:
         host=payload.host,
         port=payload.port,
         username=payload.username,
-        password=payload.password if payload.password else stored.password,
+        password=payload.password or stored.password,
         category_name=payload.category_name,
         category_save_path=payload.category_save_path,
     )
@@ -716,7 +715,7 @@ def _effective_jackett(payload: JackettUpdate) -> JackettConfig:
     return JackettConfig(
         enabled=payload.enabled,
         url=payload.url,
-        api_key=payload.api_key if payload.api_key else stored.api_key,
+        api_key=payload.api_key or stored.api_key,
         indexers=list(payload.indexers),
         timeout_seconds=payload.timeout_seconds,
     )
@@ -773,7 +772,7 @@ def _effective_prowlarr(payload: ProwlarrUpdate) -> ProwlarrConfig:
     return ProwlarrConfig(
         enabled=payload.enabled,
         url=payload.url,
-        api_key=payload.api_key if payload.api_key else stored.api_key,
+        api_key=payload.api_key or stored.api_key,
         timeout_seconds=payload.timeout_seconds,
     )
 
@@ -785,7 +784,7 @@ def _effective_transmission(payload: TransmissionUpdate) -> TransmissionConfig:
         host=payload.host,
         port=payload.port,
         username=payload.username,
-        password=payload.password if payload.password else stored.password,
+        password=payload.password or stored.password,
         https_enabled=payload.https_enabled,
         path=payload.path,
     )
@@ -797,7 +796,7 @@ def _effective_sabnzbd(payload: SabnzbdUpdate) -> SabnzbdConfig:
         enabled=payload.enabled,
         host=payload.host,
         port=payload.port,
-        api_key=payload.api_key if payload.api_key else stored.api_key,
+        api_key=payload.api_key or stored.api_key,
         base_path=payload.base_path,
     )
 
@@ -819,7 +818,7 @@ def _effective_gotify(payload: GotifyUpdate) -> GotifyConfig:
     return GotifyConfig(
         enabled=payload.enabled,
         url=payload.url or None,
-        api_key=payload.api_key if payload.api_key else stored.api_key,
+        api_key=payload.api_key or stored.api_key,
     )
 
 
@@ -827,7 +826,7 @@ def _effective_pushover(payload: PushoverUpdate) -> PushoverConfig:
     stored = MediaManagerConfig().notifications.pushover
     return PushoverConfig(
         enabled=payload.enabled,
-        api_key=payload.api_key if payload.api_key else stored.api_key,
+        api_key=payload.api_key or stored.api_key,
         user=payload.user if payload.user else stored.user,
     )
 

@@ -2,15 +2,16 @@
 	import { ArrowDown, ArrowUp, LoaderCircle } from 'lucide-svelte';
 	import * as Table from '$lib/components/ui/table';
 	import { type Snippet } from 'svelte';
+	import type { IndexerQueryResult } from '$lib/api/api';
 
 	let {
 		torrentsPromise,
 		columns,
 		rowSnippet
 	}: {
-		torrentsPromise: Promise<any>;
+		torrentsPromise: Promise<IndexerQueryResult[] | null | undefined> | undefined;
 		columns: { name: string; id: string }[];
-		rowSnippet: Snippet<[any]>;
+		rowSnippet: Snippet<[IndexerQueryResult]>;
 	} = $props();
 
 	let sortBy = $state({ col: 'score', ascending: false });
@@ -27,16 +28,24 @@
 			sortBy = { col: column, ascending: true };
 		}
 	}
-	function sort(data: any[], column: string, ascending: boolean): any[] {
-		let modifier = ascending ? 1 : -1;
+	function sort(
+		data: IndexerQueryResult[],
+		column: string,
+		ascending: boolean
+	): IndexerQueryResult[] {
+		const modifier = ascending ? 1 : -1;
 		return [...data].sort((a, b) => {
-			if (a[column] < b[column]) {
-				return -1 * modifier;
-			} else if (a[column] > b[column]) {
-				return modifier;
+			const left = a[column as keyof IndexerQueryResult];
+			const right = b[column as keyof IndexerQueryResult];
+			let comparison: number;
+			if (typeof left === 'number' && typeof right === 'number') {
+				comparison = left - right;
 			} else {
-				return 0;
+				comparison = String(left ?? '').localeCompare(String(right ?? ''), undefined, {
+					numeric: true
+				});
 			}
+			return comparison * modifier;
 		});
 	}
 	import { t } from '$lib/i18n.svelte';

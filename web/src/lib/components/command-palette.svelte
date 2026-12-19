@@ -24,6 +24,7 @@
 	function go(path: string) {
 		open = false;
 		query = '';
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolve() paths
 		void goto(path);
 	}
 

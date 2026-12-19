@@ -84,12 +84,14 @@
 						>
 							{t('page.addAMovie')}
 						</a>
+						<!-- eslint-disable svelte/no-navigation-without-resolve -->
 						<a
 							class="font-medium text-primary hover:underline"
 							href={`${resolve('/dashboard/tv/add-show', {})}?q=${encodeURIComponent(query)}`}
 						>
 							{t('page.searchTvInstead')}
 						</a>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</p>
 				</div>
 			{/each}

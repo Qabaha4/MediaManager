@@ -77,11 +77,7 @@
 	</div>
 	{#if importablesShows().length > 0}
 		<div class="min-w-0">
-			<Card
-				title={t('stats.detectedShows')}
-				footer={t('stats.readyToImport')}
-				icon={ScanSearch}
-			>
+			<Card title={t('stats.detectedShows')} footer={t('stats.readyToImport')} icon={ScanSearch}>
 				<a
 					rel="external"
 					target="_blank"
@@ -95,11 +91,7 @@
 	{/if}
 	{#if importablesMovies().length > 0}
 		<div class="min-w-0">
-			<Card
-				title={t('stats.detectedMovies')}
-				footer={t('stats.readyToImport')}
-				icon={ScanSearch}
-			>
+			<Card title={t('stats.detectedMovies')} footer={t('stats.readyToImport')} icon={ScanSearch}>
 				<a
 					rel="external"
 					target="_blank"
@@ -113,11 +105,7 @@
 	{/if}
 	<div class="min-w-0">
 		{#if semverIsGreater(newestVersion ?? '', installedVersion ?? '') || !isSemver(installedVersion ?? '')}
-			<Card
-				title={t('stats.newVersion')}
-				footer={t('stats.newVersionFooter')}
-				icon={ArrowUpCircle}
-			>
+			<Card title={t('stats.newVersion')} footer={t('stats.newVersionFooter')} icon={ArrowUpCircle}>
 				<a
 					rel="external"
 					target="_blank"

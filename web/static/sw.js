@@ -20,9 +20,7 @@ self.addEventListener('activate', (event) => {
 			.keys()
 			.then((keys) =>
 				Promise.all(
-					keys
-						.filter((key) => !key.startsWith(CACHE_VERSION))
-						.map((key) => caches.delete(key))
+					keys.filter((key) => !key.startsWith(CACHE_VERSION)).map((key) => caches.delete(key))
 				)
 			)
 			.then(() => self.clients.claim())
@@ -49,11 +47,7 @@ self.addEventListener('fetch', (event) => {
 				})
 				.catch(async () => {
 					const cache = await caches.open(STATIC_CACHE);
-					return (
-						(await cache.match('/web/')) ||
-						(await cache.match(request)) ||
-						Response.error()
-					);
+					return (await cache.match('/web/')) || (await cache.match(request)) || Response.error();
 				})
 		);
 		return;

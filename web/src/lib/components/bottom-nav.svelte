@@ -44,6 +44,7 @@
 	>
 		{#each items as item (item.labelKey)}
 			{@const active = isActive(item.match)}
+			<!-- eslint-disable svelte/no-navigation-without-resolve -->
 			<a
 				href={item.href}
 				class="relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] transition-[background-color,color,transform] duration-200 active:scale-95 {active
@@ -56,6 +57,7 @@
 				/>
 				<span class="truncate">{t(item.labelKey)}</span>
 			</a>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/each}
 	</div>
 </nav>

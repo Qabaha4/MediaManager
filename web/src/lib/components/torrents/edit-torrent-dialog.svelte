@@ -7,7 +7,6 @@
 	import client from '$lib/api';
 	import { toast } from 'svelte-sonner';
 	import { invalidateAll } from '$app/navigation';
-	import ActionIconButton from '$lib/components/action-icon-button.svelte';
 	import * as Tooltip from '$lib/components/ui/tooltip';
 	import { Pencil } from 'lucide-svelte';
 	import { t } from '$lib/i18n.svelte';

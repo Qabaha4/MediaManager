@@ -10,7 +10,7 @@
 	import * as Table from '$lib/components/ui/table';
 	import { Badge } from '$lib/components/ui/badge';
 	import client from '$lib/api';
-	import type { Show } from '$lib/api/api';
+	import type { IndexerQueryResult, Show } from '$lib/api/api';
 	import SelectFilePathSuffixDialog from '$lib/components/download-dialogs/select-file-path-suffix-dialog.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import TorrentTable from '$lib/components/download-dialogs/torrent-table.svelte';
@@ -24,8 +24,8 @@
 	let queryOverride: string = $state('');
 	let filePathSuffix: string = $state('');
 
-	let torrentsPromise: any = $state();
-	let torrentsData: any[] | null = $state(null);
+	let torrentsPromise = $state<Promise<IndexerQueryResult[] | undefined>>();
+	let torrentsData: IndexerQueryResult[] | null = $state(null);
 	let tabState: string = $state('basic');
 	let isLoading: boolean = $state(false);
 
@@ -92,7 +92,7 @@
 
 		toast.info(t('dialogs.searchingTorrents'));
 
-		torrentsData = await torrentsPromise;
+		torrentsData = (await torrentsPromise) ?? null;
 		toast.info(t('dialogs.foundTorrents', { count: torrentsData?.length ?? 0 }));
 	}
 	import { t } from '$lib/i18n.svelte';
@@ -167,7 +167,7 @@
 				<SelectFilePathSuffixDialog
 					bind:filePathSuffix
 					media={show}
-					callback={() => downloadTorrent(torrent.id)}
+					callback={() => downloadTorrent(torrent.id ?? '')}
 				/>
 			</Table.Cell>
 		{/snippet}

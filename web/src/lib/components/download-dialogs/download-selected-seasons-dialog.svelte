@@ -5,7 +5,7 @@
 	import * as Table from '$lib/components/ui/table';
 	import { Badge } from '$lib/components/ui/badge';
 	import client from '$lib/api';
-	import type { Show } from '$lib/api/api';
+	import type { IndexerQueryResult, Show } from '$lib/api/api';
 	import SelectFilePathSuffixDialog from '$lib/components/download-dialogs/select-file-path-suffix-dialog.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import TorrentTable from '$lib/components/download-dialogs/torrent-table.svelte';
@@ -24,7 +24,7 @@
 	let dialogueState = $state(false);
 	let torrentsError: string | null = $state(null);
 	let filePathSuffix: string = $state('');
-	let torrentsPromise: any = $state();
+	let torrentsPromise = $state<Promise<IndexerQueryResult[]>>();
 	let isLoading: boolean = $state(false);
 
 	const tableColumnHeadings = [
@@ -114,9 +114,10 @@
 
 		try {
 			await torrentsPromise;
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.error(error);
-			torrentsError = error.message || t('dialogs.searchFailed');
+			const message = error instanceof Error ? error.message : '';
+			torrentsError = message || t('dialogs.searchFailed');
 			toast.error(torrentsError ?? t('dialogs.searchFailed'));
 		}
 	}
@@ -185,7 +186,7 @@
 				<SelectFilePathSuffixDialog
 					bind:filePathSuffix
 					media={show}
-					callback={() => downloadTorrent(torrent.id)}
+					callback={() => downloadTorrent(torrent.id ?? '')}
 				/>
 			</Table.Cell>
 		{/snippet}

@@ -10,7 +10,6 @@
 	import * as Table from '$lib/components/ui/table';
 	import type { MovieTorrent, RichSeasonTorrent, UserRead } from '$lib/api/api';
 	import { getContext } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
 	import client from '$lib/api';
 	import { toast } from 'svelte-sonner';
 	import DeleteTorrentDialog from '$lib/components/torrents/delete-torrent-dialog.svelte';
