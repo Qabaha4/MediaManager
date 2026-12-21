@@ -70,6 +70,7 @@ from media_manager.scheduler import (
     update_all_non_ended_shows_metadata_task,
 )
 from media_manager.theme import router as theme_router
+from media_manager.update_check import router as update_check_router
 
 setup_logging()
 
@@ -260,6 +261,7 @@ api_app.include_router(
     admin_config_router, prefix="/admin/config", tags=["admin-config"]
 )
 api_app.include_router(theme_router, tags=["theme"])
+api_app.include_router(update_check_router, tags=["system"])
 api_app.include_router(passkey_router, prefix="/auth/passkey", tags=["passkey"])
 api_app.include_router(push_router, prefix="/push", tags=["push"])
 

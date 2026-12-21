@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { Snippet } from 'svelte';
+	import { cn } from '$lib/utils';
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	type IconComponent = any;
@@ -9,12 +10,16 @@
 		title,
 		footer,
 		icon: Icon,
-		children
+		children,
+		valueClass = '',
+		footerClass = ''
 	}: {
 		title: string;
 		footer: string;
 		icon?: IconComponent;
 		children?: Snippet;
+		valueClass?: string;
+		footerClass?: string;
 	} = $props();
 </script>
 
@@ -31,10 +36,13 @@
 			{/if}
 		</div>
 		<p
-			class="font-display text-4xl leading-none font-bold tracking-[-0.035em] tabular-nums sm:text-[2.6rem]"
+			class={cn(
+				'font-display text-4xl leading-none font-bold tracking-[-0.035em] tabular-nums sm:text-[2.6rem]',
+				valueClass
+			)}
 		>
 			{@render children?.()}
 		</p>
-		<p class="text-xs leading-relaxed text-muted-foreground">{footer}</p>
+		<p class={cn('text-xs leading-relaxed text-muted-foreground', footerClass)}>{footer}</p>
 	</div>
 </Card.Root>
