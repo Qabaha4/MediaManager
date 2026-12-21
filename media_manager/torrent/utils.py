@@ -147,7 +147,7 @@ def get_torrent_hash(torrent: IndexerQueryResult) -> str:
         # downloading the torrent file
         log.info(f"Downloading .torrent file of torrent: {torrent.title}")
         try:
-            response = requests.get(str(torrent.download_url), timeout=30)
+            response = requests.get(str(torrent.download_url), timeout=(5, 30))
             response.raise_for_status()
             torrent_content = response.content
         except InvalidSchema:

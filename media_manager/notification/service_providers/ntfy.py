@@ -16,7 +16,9 @@ class NtfyNotificationServiceProvider(AbstractNotificationServiceProvider):
         self.config = MediaManagerConfig().notifications.ntfy
 
     async def send_notification(self, message: MessageNotification) -> bool:
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(15.0, connect=5.0)
+        ) as client:
             response = await client.post(
                 url=self.config.url,
                 content=message.message.encode(encoding="utf-8"),

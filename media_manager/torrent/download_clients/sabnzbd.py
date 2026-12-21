@@ -33,6 +33,8 @@ class SabnzbdDownloadClient(AbstractDownloadClient):
             host=self.config.host,
             port=str(self.config.port),
             api_key=self.config.api_key,
+            RETRIES=2,
+            HTTPX_REQUETS_ARGS={"timeout": 10.0},
         )
         self.client._base_url = f"{self.config.host.rstrip('/')}:{self.config.port}{self.config.base_path}"  # the library expects a /sabnzbd prefix for whatever reason
         try:

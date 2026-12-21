@@ -40,6 +40,7 @@ class TransmissionDownloadClient(AbstractDownloadClient):
                 password=self.config.password,
                 protocol="https" if self.config.https_enabled else "http",
                 path=self.config.path,
+                timeout=10.0,
             )
             # Test connection
             self._client.session_stats()

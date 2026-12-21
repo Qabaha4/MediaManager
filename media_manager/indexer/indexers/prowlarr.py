@@ -11,6 +11,7 @@ from media_manager.movies.schemas import Movie
 from media_manager.tv.schemas import Show
 
 log = logging.getLogger(__name__)
+_CONNECT_TIMEOUT_SECONDS = 5.0
 
 
 @dataclass
@@ -45,7 +46,10 @@ class Prowlarr(GenericIndexer, TorznabMixin):
             return session.get(
                 url=url,
                 params=parameters,
-                timeout=self.config.timeout_seconds,
+                timeout=(
+                    min(_CONNECT_TIMEOUT_SECONDS, self.config.timeout_seconds),
+                    self.config.timeout_seconds,
+                ),
                 headers=headers,
             )
 

@@ -50,6 +50,7 @@ class QbittorrentDownloadClient(AbstractDownloadClient):
             port=self.config.port,
             password=self.config.password,
             username=self.config.username,
+            REQUESTS_ARGS={"timeout": 5},
         )
         try:
             self.api_client.auth_log_in()

@@ -17,7 +17,8 @@ ENDED_STATUS = {"Ended", "Canceled"}
 
 log = logging.getLogger(__name__)
 
-_client = httpx.AsyncClient(timeout=30.0)
+_REQUEST_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
+_client = httpx.AsyncClient(timeout=_REQUEST_TIMEOUT)
 
 
 class TmdbMetadataProvider(AbstractMetadataProvider):
@@ -57,7 +58,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             response = await _client.get(
                 url=f"{self.url}/tv/shows/{show_id}",
                 params={"language": language},
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -74,7 +75,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
         try:
             response = await _client.get(
                 url=f"{self.url}/tv/shows/{show_id}/external_ids",
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -96,7 +97,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             response = await _client.get(
                 url=f"{self.url}/tv/shows/{show_id}/{season_number}",
                 params={"language": language},
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -122,7 +123,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                     "page": page,
                     "language": self.__resolve_fetch_language(language),
                 },
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -140,7 +141,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             response = await _client.get(
                 url=f"{self.url}/tv/trending",
                 params={"language": self.__resolve_fetch_language(language)},
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -162,7 +163,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             response = await _client.get(
                 url=f"{self.url}/movies/{movie_id}",
                 params={"language": language},
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -178,7 +179,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
     async def __get_movie_external_ids(self, movie_id: int) -> dict:
         try:
             response = await _client.get(
-                url=f"{self.url}/movies/{movie_id}/external_ids", timeout=60
+                url=f"{self.url}/movies/{movie_id}/external_ids", timeout=_REQUEST_TIMEOUT
             )
             response.raise_for_status()
             return response.json()
@@ -204,7 +205,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
                     "page": page,
                     "language": self.__resolve_fetch_language(language),
                 },
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()
@@ -222,7 +223,7 @@ class TmdbMetadataProvider(AbstractMetadataProvider):
             response = await _client.get(
                 url=f"{self.url}/movies/trending",
                 params={"language": self.__resolve_fetch_language(language)},
-                timeout=60,
+                timeout=_REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return response.json()

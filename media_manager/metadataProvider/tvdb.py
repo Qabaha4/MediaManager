@@ -15,7 +15,8 @@ from media_manager.tv.schemas import Episode, Season, SeasonNumber, Show
 
 log = logging.getLogger(__name__)
 
-_client = httpx.AsyncClient(timeout=30.0)
+_REQUEST_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
+_client = httpx.AsyncClient(timeout=_REQUEST_TIMEOUT)
 
 
 class TvdbMetadataProvider(AbstractMetadataProvider):
@@ -26,35 +27,35 @@ class TvdbMetadataProvider(AbstractMetadataProvider):
         self.url = config.tvdb_relay_url
 
     async def __get_show(self, show_id: int) -> dict:
-        response = await _client.get(url=f"{self.url}/tv/shows/{show_id}", timeout=60)
+        response = await _client.get(url=f"{self.url}/tv/shows/{show_id}", timeout=_REQUEST_TIMEOUT)
         return response.json()
 
     async def __get_season(self, show_id: int) -> dict:
-        response = await _client.get(url=f"{self.url}/tv/seasons/{show_id}", timeout=60)
+        response = await _client.get(url=f"{self.url}/tv/seasons/{show_id}", timeout=_REQUEST_TIMEOUT)
         return response.json()
 
     async def __search_tv(self, query: str) -> dict:
         response = await _client.get(
-            url=f"{self.url}/tv/search", params={"query": query}, timeout=60
+            url=f"{self.url}/tv/search", params={"query": query}, timeout=_REQUEST_TIMEOUT
         )
         return response.json()
 
     async def __get_trending_tv(self) -> dict:
-        response = await _client.get(url=f"{self.url}/tv/trending", timeout=60)
+        response = await _client.get(url=f"{self.url}/tv/trending", timeout=_REQUEST_TIMEOUT)
         return response.json()
 
     async def __get_movie(self, movie_id: int) -> dict:
-        response = await _client.get(url=f"{self.url}/movies/{movie_id}", timeout=60)
+        response = await _client.get(url=f"{self.url}/movies/{movie_id}", timeout=_REQUEST_TIMEOUT)
         return response.json()
 
     async def __search_movie(self, query: str) -> dict:
         response = await _client.get(
-            url=f"{self.url}/movies/search", params={"query": query}, timeout=60
+            url=f"{self.url}/movies/search", params={"query": query}, timeout=_REQUEST_TIMEOUT
         )
         return response.json()
 
     async def __get_trending_movies(self) -> dict:
-        response = await _client.get(url=f"{self.url}/movies/trending", timeout=60)
+        response = await _client.get(url=f"{self.url}/movies/trending", timeout=_REQUEST_TIMEOUT)
         return response.json()
 
     @override

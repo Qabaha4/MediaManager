@@ -16,7 +16,9 @@ class GotifyNotificationServiceProvider(AbstractNotificationServiceProvider):
         self.config = MediaManagerConfig().notifications.gotify
 
     async def send_notification(self, message: MessageNotification) -> bool:
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(15.0, connect=5.0)
+        ) as client:
             response = await client.post(
                 url=f"{self.config.url}/message?token={self.config.api_key}",
                 json={

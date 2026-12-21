@@ -1,4 +1,5 @@
 import logging
+import threading
 from enum import Enum
 
 from media_manager.config import MediaManagerConfig
@@ -34,7 +35,23 @@ class DownloadManager:
         self._torrent_client: AbstractDownloadClient | None = None
         self._usenet_client: AbstractDownloadClient | None = None
         self.config = MediaManagerConfig().torrents
-        self._initialize_clients()
+        self._initialized = False
+        self._init_lock = threading.Lock()
+
+    def _ensure_clients(self) -> None:
+        """Initialize download clients lazily, off the async event loop.
+
+        Client constructors perform blocking network I/O (login/connection tests),
+        so eagerly building them from synchronous FastAPI/Taskiq dependencies would
+        stall the whole server when a client is unreachable.
+        """
+        if self._initialized:
+            return
+        with self._init_lock:
+            if self._initialized:
+                return
+            self._initialize_clients()
+            self._initialized = True
 
     def _initialize_clients(self) -> None:
         """Initialize and register the default download clients"""
@@ -65,6 +82,8 @@ class DownloadManager:
             active_clients.append(f"torrent ({self._torrent_client.name})")
         if self._usenet_client:
             active_clients.append(f"usenet ({self._usenet_client.name})")
+        if active_clients:
+            log.debug("Active download clients: %s", ", ".join(active_clients))
 
     def _get_appropriate_client(
         self, indexer_result: IndexerQueryResult | Torrent
@@ -76,6 +95,7 @@ class DownloadManager:
         :return: The appropriate download client
         :raises RuntimeError: If no suitable client is available
         """
+        self._ensure_clients()
         # Use the usenet flag from the indexer result to determine the client type
         if indexer_result.usenet:
             if not self._usenet_client:
@@ -146,6 +166,7 @@ class DownloadManager:
 
     def get_live_info(self, torrent_hash: str) -> dict | None:
         """Best-effort live telemetry for a torrent hash from the active client."""
+        self._ensure_clients()
         client = self._torrent_client
         if client is None:
             return None

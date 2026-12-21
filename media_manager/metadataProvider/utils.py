@@ -6,6 +6,8 @@ from uuid import UUID
 import httpx
 from PIL import Image
 
+_IMAGE_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
+
 
 def get_year_from_date(first_air_date: str | None) -> int | None:
     if first_air_date:
@@ -24,7 +26,7 @@ def _process_image(image_file_path: Path, content: bytes) -> None:
 async def download_poster_image(
     storage_path: Path, poster_url: str, uuid: UUID, language: str | None = None
 ) -> bool:
-    async with httpx.AsyncClient(timeout=60.0) as client:
+    async with httpx.AsyncClient(timeout=_IMAGE_TIMEOUT) as client:
         res = await client.get(poster_url)
 
     if res.status_code == 200:

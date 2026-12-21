@@ -14,10 +14,17 @@ log = logging.getLogger(__name__)
 
 
 def evaluate_indexer_query_result(
-    query_result: IndexerQueryResult, ruleset: ScoringRuleSet
+    query_result: IndexerQueryResult,
+    ruleset: ScoringRuleSet,
+    title_rules: list | None = None,
+    indexer_flag_rules: list | None = None,
 ) -> tuple[IndexerQueryResult, bool]:
-    title_rules = MediaManagerConfig().indexers.title_scoring_rules
-    indexer_flag_rules = MediaManagerConfig().indexers.indexer_flag_scoring_rules
+    if title_rules is None or indexer_flag_rules is None:
+        indexer_config = MediaManagerConfig().indexers
+        if title_rules is None:
+            title_rules = indexer_config.title_scoring_rules
+        if indexer_flag_rules is None:
+            indexer_flag_rules = indexer_config.indexer_flag_scoring_rules
     for rule_name in ruleset.rule_names:
         for rule in title_rules:
             if rule.name == rule_name:
@@ -88,9 +95,10 @@ def evaluate_indexer_query_result(
 def evaluate_indexer_query_results(
     query_results: list[IndexerQueryResult], media: Show | Movie, is_tv: bool
 ) -> list[IndexerQueryResult]:
-    scoring_rulesets: list[ScoringRuleSet] = (
-        MediaManagerConfig().indexers.scoring_rule_sets
-    )
+    indexer_config = MediaManagerConfig().indexers
+    title_rules = indexer_config.title_scoring_rules
+    indexer_flag_rules = indexer_config.indexer_flag_scoring_rules
+    scoring_rulesets: list[ScoringRuleSet] = indexer_config.scoring_rule_sets
     for ruleset in scoring_rulesets:
         if (
             (media.library in ruleset.libraries)
@@ -105,7 +113,10 @@ def evaluate_indexer_query_results(
                     f"Applying scoring ruleset {ruleset.name} for IndexerQueryResult {result.title} for {media.name} ({media.year})"
                 )
                 result, passed = evaluate_indexer_query_result(
-                    query_result=result, ruleset=ruleset
+                    query_result=result,
+                    ruleset=ruleset,
+                    title_rules=title_rules,
+                    indexer_flag_rules=indexer_flag_rules,
                 )
                 if not passed:
                     log.debug(
@@ -134,9 +145,12 @@ def follow_redirects_to_final_torrent_url(
     :raises: RuntimeError if it fails.
     """
     current_url = initial_url
+    request_timeout = (min(5.0, timeout), timeout)
     try:
         for _ in range(10):  # Limit redirects to prevent infinite loops
-            response = session.get(current_url, allow_redirects=False, timeout=timeout)
+            response = session.get(
+                current_url, allow_redirects=False, timeout=request_timeout
+            )
 
             if 300 <= response.status_code < 400:
                 redirect_url = response.headers.get("Location")
