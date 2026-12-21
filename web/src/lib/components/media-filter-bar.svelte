@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
+	import FilterSelect from '$lib/components/filter-select.svelte';
 	import { Search, X } from 'lucide-svelte';
 	import type { MediaSort, MediaStatus } from '$lib/media-filter';
 	import { t } from '$lib/i18n.svelte';
@@ -25,10 +26,24 @@
 		total?: number;
 	} = $props();
 
-	const selectClass =
-		'h-10 rounded-[0.65rem] border border-input bg-surface-2/60 px-3 text-sm text-foreground shadow-[inset_0_1px_2px_oklch(0_0_0/0.12)] transition-[border-color,background-color] duration-200 hover:border-brand/35 focus-visible:border-brand focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-brand/25 focus-visible:outline-none';
-
 	const hasFilters = $derived(query.trim() !== '' || library !== '' || status !== 'all');
+
+	const libraryOptions = $derived([
+		{ value: '', label: t('page.allLibraries') },
+		...libraries.map((lib) => ({ value: lib, label: lib }))
+	]);
+
+	const statusOptions = $derived<{ value: MediaStatus; label: string }[]>([
+		{ value: 'all', label: t('page.allShows') },
+		{ value: 'ongoing', label: t('page.statusOngoing') },
+		{ value: 'ended', label: t('page.statusEnded') }
+	]);
+
+	const sortOptions = $derived<{ value: MediaSort; label: string }[]>([
+		{ value: 'title', label: t('page.sortTitle') },
+		{ value: 'year-desc', label: t('page.sortNewest') },
+		{ value: 'year-asc', label: t('page.sortOldest') }
+	]);
 
 	function reset() {
 		query = '';
@@ -51,25 +66,27 @@
 		/>
 	</div>
 	{#if libraries.length > 1}
-		<select bind:value={library} class={selectClass} aria-label={t('page.filterLibraryAria')}>
-			<option value="">{t('page.allLibraries')}</option>
-			{#each libraries as lib (lib)}
-				<option value={lib}>{lib}</option>
-			{/each}
-		</select>
+		<FilterSelect
+			bind:value={library}
+			label={t('page.filterLibraryAria')}
+			options={libraryOptions}
+			class="min-w-36"
+		/>
 	{/if}
 	{#if showStatus}
-		<select bind:value={status} class={selectClass} aria-label={t('page.filterStatusAria')}>
-			<option value="all">{t('page.allShows')}</option>
-			<option value="ongoing">{t('page.statusOngoing')}</option>
-			<option value="ended">{t('page.statusEnded')}</option>
-		</select>
+		<FilterSelect
+			bind:value={status}
+			label={t('page.filterStatusAria')}
+			options={statusOptions}
+			class="min-w-36"
+		/>
 	{/if}
-	<select bind:value={sort} class={selectClass} aria-label={t('page.sortAria')}>
-		<option value="title">{t('page.sortTitle')}</option>
-		<option value="year-desc">{t('page.sortNewest')}</option>
-		<option value="year-asc">{t('page.sortOldest')}</option>
-	</select>
+	<FilterSelect
+		bind:value={sort}
+		label={t('page.sortAria')}
+		options={sortOptions}
+		class="min-w-36"
+	/>
 	{#if hasFilters}
 		<Button variant="ghost" size="sm" class="rounded-full" onclick={reset}
 			><X /> {t('common.clear')}</Button

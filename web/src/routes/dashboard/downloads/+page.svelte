@@ -1,14 +1,16 @@
 <script lang="ts">
 	import { onMount, getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { Pause, Play, RefreshCw, RotateCcw } from 'lucide-svelte';
+	import { Pause, Play, RefreshCw, RotateCcw, Search, X } from 'lucide-svelte';
 	import PageHeader from '$lib/components/page-header.svelte';
 	import PageHeading from '$lib/components/page-heading.svelte';
+	import FilterSelect from '$lib/components/filter-select.svelte';
 	import ActionIconButton from '$lib/components/action-icon-button.svelte';
 	import client from '$lib/api';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Switch } from '$lib/components/ui/switch/index.js';
+	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { getTorrentQualityLabel, getTorrentStatusLabel } from '$lib/utils';
 	import DeleteTorrentDialog from '$lib/components/torrents/delete-torrent-dialog.svelte';
@@ -38,13 +40,78 @@
 	let loading = $state(true);
 	let autoRefresh = $state(true);
 	let search = $state('');
+	let statusFilter = $state('all');
+	let qualityFilter = $state('all');
+	let typeFilter = $state('all');
+	let importedFilter = $state('all');
 	let busyId = $state<string | null>(null);
 
-	const filtered = $derived(
-		torrents.filter(
-			(t) => !search.trim() || t.title.toLowerCase().includes(search.trim().toLowerCase())
-		)
+	const qualityOptions = [1, 2, 3, 4, 5];
+
+	const statusFilterOptions = $derived([
+		{ value: 'all', label: t('downloads.statusAll') },
+		{ value: 'downloading', label: t('downloads.statusDownloading') },
+		{ value: 'finished', label: t('downloads.statusFinished') },
+		{ value: 'paused', label: t('downloads.statusPaused') },
+		{ value: 'error', label: t('downloads.statusError') }
+	]);
+
+	const qualityFilterOptions = $derived([
+		{ value: 'all', label: t('downloads.qualityAll') },
+		...qualityOptions.map((quality) => ({
+			value: String(quality),
+			label: getTorrentQualityLabel(quality)
+		}))
+	]);
+
+	const typeFilterOptions = $derived([
+		{ value: 'all', label: t('downloads.typeAll') },
+		{ value: 'torrent', label: t('downloads.typeTorrent') },
+		{ value: 'usenet', label: t('downloads.typeUsenet') }
+	]);
+
+	const importedFilterOptions = $derived([
+		{ value: 'all', label: t('downloads.importedAll') },
+		{ value: 'imported', label: t('downloads.importedOnly') },
+		{ value: 'not-imported', label: t('downloads.importedNone') }
+	]);
+
+	function getDownloadState(t: LiveTorrent): 'downloading' | 'finished' | 'paused' | 'error' {
+		const s = (t.state ?? '').toLowerCase();
+		if (t.status === 3 || s.includes('error') || s.includes('missing')) return 'error';
+		if (s.includes('paus') || s.includes('stopped')) return 'paused';
+		if (t.status === 1 || (t.progress != null && t.progress >= 1)) return 'finished';
+		return 'downloading';
+	}
+
+	const filtered = $derived.by(() => {
+		const q = search.trim().toLowerCase();
+		return torrents.filter((t) => {
+			if (q && !t.title.toLowerCase().includes(q)) return false;
+			if (statusFilter !== 'all' && getDownloadState(t) !== statusFilter) return false;
+			if (qualityFilter !== 'all' && String(t.quality) !== qualityFilter) return false;
+			if (typeFilter !== 'all' && (typeFilter === 'usenet') !== t.usenet) return false;
+			if (importedFilter === 'imported' && !t.imported) return false;
+			if (importedFilter === 'not-imported' && t.imported) return false;
+			return true;
+		});
+	});
+
+	const hasFilters = $derived(
+		search.trim() !== '' ||
+			statusFilter !== 'all' ||
+			qualityFilter !== 'all' ||
+			typeFilter !== 'all' ||
+			importedFilter !== 'all'
 	);
+
+	function resetFilters() {
+		search = '';
+		statusFilter = 'all';
+		qualityFilter = 'all';
+		typeFilter = 'all';
+		importedFilter = 'all';
+	}
 
 	function formatBytes(bytes?: number | null): string {
 		if (bytes == null) return '—';
@@ -137,13 +204,53 @@
 		</ActionIconButton>
 	</PageHeading>
 
-	<Input
-		bind:value={search}
-		type="search"
-		placeholder={t('downloads.filterPlaceholder')}
-		aria-label={t('downloads.filterAria')}
-		class="h-9 max-w-md sm:h-10"
-	/>
+	<div class="flex flex-wrap items-center gap-2">
+		<div class="relative min-w-48 flex-1">
+			<Search
+				class="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+			/>
+			<Input
+				bind:value={search}
+				type="search"
+				placeholder={t('downloads.filterPlaceholder')}
+				aria-label={t('downloads.filterAria')}
+				class="rounded-full ps-10"
+			/>
+		</div>
+		<FilterSelect
+			bind:value={statusFilter}
+			label={t('downloads.statusFilterAria')}
+			options={statusFilterOptions}
+			class="min-w-40"
+		/>
+		<FilterSelect
+			bind:value={qualityFilter}
+			label={t('downloads.qualityFilterAria')}
+			options={qualityFilterOptions}
+			class="min-w-40"
+		/>
+		<FilterSelect
+			bind:value={typeFilter}
+			label={t('downloads.typeFilterAria')}
+			options={typeFilterOptions}
+			class="min-w-40"
+		/>
+		<FilterSelect
+			bind:value={importedFilter}
+			label={t('downloads.importedFilterAria')}
+			options={importedFilterOptions}
+			class="min-w-40"
+		/>
+		{#if hasFilters}
+			<Button variant="ghost" size="sm" class="rounded-full" onclick={resetFilters}>
+				<X />
+				{t('common.clear')}
+			</Button>
+		{/if}
+		<span class="telemetry ms-auto px-1 text-muted-foreground">
+			{t('page.shownOf', { shown: filtered.length, total: torrents.length })}
+		</span>
+	</div>
 
 	{#if loading && torrents.length === 0}
 		<p class="py-8 text-center text-sm text-muted-foreground sm:py-10">
