@@ -4,6 +4,7 @@ import os
 import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import uvicorn
 from asgi_correlation_id import CorrelationIdMiddleware
@@ -20,6 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from psycopg.errors import UniqueViolation
 from sqlalchemy.exc import IntegrityError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 from taskiq.receiver import Receiver
@@ -273,13 +275,46 @@ app.mount(
 )
 app.include_router(api_app)
 
+class _SPAStaticFiles(StaticFiles):
+    """Serve the SvelteKit SPA shell with HTTP 200 for client-side routes.
+
+    The static adapter emits ``404.html`` as its fallback entry point. Requesting
+    a client-side route such as ``/web/login/`` must return that shell with a 200
+    status, otherwise the browser logs a 404 even though the app bootstraps.
+    Missing static assets (paths with a file extension) still return 404.
+    """
+
+    def __init__(
+        self,
+        directory: str | Path,
+        *,
+        html: bool = False,
+        follow_symlink: bool = False,
+    ) -> None:
+        super().__init__(
+            directory=directory, html=html, follow_symlink=follow_symlink
+        )
+        self._fallback_path = Path(directory) / "404.html"
+        self._has_fallback = self._fallback_path.is_file()
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code != 404 or Path(path.rstrip("/")).suffix:
+                raise
+            if self._has_fallback:
+                return FileResponse(self._fallback_path, media_type="text/html")
+            raise
+
+
 # handle static frontend files
 if not DISABLE_FRONTEND_MOUNT:
     app.mount(
         "/web",
-        StaticFiles(
+        _SPAStaticFiles(
             directory=FRONTEND_FILES_DIR,
-            html=True,
+            html=False,
             follow_symlink=FRONTEND_FOLLOW_SYMLINKS,
         ),
         name="frontend",
