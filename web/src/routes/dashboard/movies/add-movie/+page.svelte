@@ -7,7 +7,8 @@
 	import * as Collapsible from '$lib/components/ui/collapsible/index.js';
 	import * as RadioGroup from '$lib/components/ui/radio-group/index.js';
 	import AddMediaCard from '$lib/components/add-media-card.svelte';
-	import { onMount } from 'svelte';
+	import MediaSearchSuggestions from '$lib/components/media-search-suggestions.svelte';
+	import { onMount, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import client from '$lib/api';
@@ -15,31 +16,135 @@
 	import { handleQueryNotificationToast } from '$lib/utils.ts';
 	import { getMetadataLanguage, t } from '$lib/i18n.svelte';
 
+	const SUGGESTION_DEBOUNCE_MS = 250;
+	const SUGGESTION_LIMIT = 5;
+
 	let searchTerm: string = $state(page.url.searchParams.get('q') ?? '');
 	let metadataProvider: 'tmdb' | 'tvdb' = $state('tmdb');
 	let results: MetaDataProviderSearchResult[] | null = $state(null);
 	let isSearching: boolean = $state(false);
 	let searched = $state('');
 
+	let suggestions: MetaDataProviderSearchResult[] = $state([]);
+	let suggestionsOpen: boolean = $state(false);
+	let isSuggesting: boolean = $state(false);
+
+	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+	let activeController: AbortController | null = null;
+	let requestId = 0;
+	let suggestionController: AbortController | null = null;
+	let suggestionRequestId = 0;
+	let mounted = false;
+
+	function clearDebounce() {
+		if (debounceTimer !== undefined) {
+			clearTimeout(debounceTimer);
+			debounceTimer = undefined;
+		}
+	}
+
+	function dismissSuggestions() {
+		clearDebounce();
+		suggestionController?.abort();
+		suggestionController = null;
+		suggestionRequestId += 1;
+		isSuggesting = false;
+		suggestionsOpen = false;
+		if (suggestions.length > 0) suggestions = [];
+	}
+
+	async function loadSuggestions(term: string, provider: 'tmdb' | 'tvdb') {
+		suggestionController?.abort();
+		const controller = new AbortController();
+		suggestionController = controller;
+		const current = ++suggestionRequestId;
+		isSuggesting = true;
+		suggestionsOpen = true;
+		if (suggestions.length > 0) suggestions = [];
+		try {
+			const language = getMetadataLanguage();
+			const { data } = await client.GET('/api/v1/movies/search', {
+				params: {
+					query: {
+						query: term,
+						metadata_provider: provider,
+						language
+					}
+				},
+				signal: controller.signal
+			});
+			if (current !== suggestionRequestId || controller.signal.aborted) return;
+			suggestions = ((data ?? []) as MetaDataProviderSearchResult[]).slice(0, SUGGESTION_LIMIT);
+			suggestionsOpen = suggestions.length > 0;
+		} catch {
+			if (controller.signal.aborted || current !== suggestionRequestId) return;
+			suggestions = [];
+			suggestionsOpen = false;
+		} finally {
+			if (current === suggestionRequestId) {
+				isSuggesting = false;
+				if (suggestionController === controller) suggestionController = null;
+			}
+		}
+	}
+
+	// Show a compact preview dropdown while typing; full results only after Search.
+	$effect(() => {
+		const term = searchTerm.trim();
+		const provider = metadataProvider;
+		return untrack(() => {
+			if (!mounted) return;
+			if (!term || term === searched || isSearching) {
+				dismissSuggestions();
+				return;
+			}
+			clearDebounce();
+			suggestionController?.abort();
+			suggestionController = null;
+			suggestionRequestId += 1;
+			isSuggesting = false;
+			suggestionsOpen = false;
+			if (suggestions.length > 0) suggestions = [];
+			debounceTimer = setTimeout(() => {
+				void loadSuggestions(term, provider);
+			}, SUGGESTION_DEBOUNCE_MS);
+			return clearDebounce;
+		});
+	});
+
 	onMount(() => {
-		search(searchTerm);
+		mounted = true;
+		void search(searchTerm);
+		return () => {
+			mounted = false;
+			clearDebounce();
+			activeController?.abort();
+			suggestionController?.abort();
+		};
 	});
 
 	async function search(query: string) {
+		dismissSuggestions();
+		activeController?.abort();
+		const controller = new AbortController();
+		activeController = controller;
+		const current = ++requestId;
+		const term = query.trim();
 		isSearching = true;
-		searched = query.trim();
+		searched = term;
 		try {
 			const language = getMetadataLanguage();
 			const { data } =
-				query.length > 0
+				term.length > 0
 					? await client.GET('/api/v1/movies/search', {
 							params: {
 								query: {
-									query: query,
+									query: term,
 									metadata_provider: metadataProvider,
 									language
 								}
-							}
+							},
+							signal: controller.signal
 						})
 					: await client.GET('/api/v1/movies/recommended', {
 							params: {
@@ -47,16 +152,38 @@
 									metadata_provider: metadataProvider,
 									language
 								}
-							}
+							},
+							signal: controller.signal
 						});
+			if (current !== requestId || controller.signal.aborted) return;
 			if (data && data.length > 0) {
 				results = data as MetaDataProviderSearchResult[];
 			} else {
 				results = null;
 			}
-			handleQueryNotificationToast(data?.length ?? 0, query);
+			handleQueryNotificationToast(data?.length ?? 0, term);
+		} catch {
+			if (controller.signal.aborted || current !== requestId) return;
+			results = null;
 		} finally {
-			isSearching = false;
+			if (current === requestId) {
+				isSearching = false;
+				if (activeController === controller) activeController = null;
+			}
+		}
+	}
+
+	function selectSuggestion(result: MetaDataProviderSearchResult) {
+		dismissSuggestions();
+		searchTerm = result.name;
+		void search(result.name);
+	}
+
+	function handleFocusOut(event: FocusEvent) {
+		const currentTarget = event.currentTarget as HTMLDivElement | null;
+		const next = event.relatedTarget as Node | null;
+		if (!currentTarget || !next || !currentTarget.contains(next)) {
+			dismissSuggestions();
 		}
 	}
 </script>
@@ -76,7 +203,7 @@
 
 <main class="page-shell">
 	<section
-		class="hero-panel mx-auto w-full max-w-3xl rounded-[1.5rem] border border-border/70 p-4 sm:p-8"
+		class="hero-panel relative z-30 mx-auto w-full max-w-3xl rounded-[1.5rem] border border-border/70 p-4 sm:p-8"
 	>
 		<div class="mx-auto max-w-xl space-y-2 text-center">
 			<h1 class="page-title">{t('addMovie.title')}</h1>
@@ -89,14 +216,14 @@
 			class="mx-auto mt-5 flex max-w-xl flex-col gap-3 sm:mt-6"
 			onsubmit={(e) => {
 				e.preventDefault();
-				if (!isSearching) search(searchTerm);
+				if (!isSearching) void search(searchTerm);
 			}}
 		>
 			<Label class="sr-only" for="search-box">{t('addMovie.nameLabel')}</Label>
 			<div class="flex flex-col gap-2 sm:flex-row">
-				<div class="relative flex-1">
+				<div class="relative flex-1" onfocusout={handleFocusOut}>
 					<Search
-						class="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+						class="pointer-events-none absolute start-4 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
 					/>
 					<Input
 						bind:value={searchTerm}
@@ -105,7 +232,24 @@
 						placeholder={t('addMovie.placeholder')}
 						type="search"
 						autocomplete="off"
+						role="combobox"
+						aria-expanded={suggestionsOpen && searchTerm.trim().length > 0}
+						aria-controls="movie-search-suggestions"
+						aria-autocomplete="list"
+						onkeydown={(event) => {
+							if (event.key === 'Escape') dismissSuggestions();
+						}}
 					/>
+					{#if suggestionsOpen && searchTerm.trim().length > 0}
+						<div id="movie-search-suggestions">
+							<MediaSearchSuggestions
+								{suggestions}
+								loading={isSuggesting}
+								listboxLabel={t('addMovie.nameLabel')}
+								onSelect={selectSuggestion}
+							/>
+						</div>
+					{/if}
 				</div>
 				<Button
 					class="h-11 shrink-0 rounded-full px-5 sm:h-12 sm:px-6"
