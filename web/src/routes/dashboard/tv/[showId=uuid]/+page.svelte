@@ -319,17 +319,17 @@
 				{t('details.seasonDetailsDesc', { name: getFullyQualifiedMediaName(show) })}
 			</Card.Description>
 		</Card.Header>
-		<Card.Content class="w-full overflow-x-auto">
-			<Table.Root class="w-full table-fixed">
+		<Card.Content class="w-full min-w-0">
+			<Table.Root class="min-w-[52rem]">
 				<Table.Caption>{t('details.seasonDetailsCaption')}</Table.Caption>
 				<Table.Header>
 					<Table.Row>
-						<Table.Head class="w-[40px]"></Table.Head>
-						<Table.Head class="w-[80px]">{t('details.number')}</Table.Head>
-						<Table.Head class="w-[100px]">{t('details.existsOnFile')}</Table.Head>
-						<Table.Head class="w-[240px]">{t('details.title')}</Table.Head>
-						<Table.Head>{t('common.overview')}</Table.Head>
-						<Table.Head class="w-[64px] text-center">{t('details.details')}</Table.Head>
+						<Table.Head class="w-10"></Table.Head>
+						<Table.Head class="w-20">{t('details.number')}</Table.Head>
+						<Table.Head class="w-24">{t('details.existsOnFile')}</Table.Head>
+						<Table.Head class="w-60">{t('details.title')}</Table.Head>
+						<Table.Head class="min-w-[16rem]">{t('common.overview')}</Table.Head>
+						<Table.Head class="w-16 text-center">{t('details.details')}</Table.Head>
 					</Table.Row>
 				</Table.Header>
 				<Table.Body>
@@ -339,26 +339,26 @@
 								class="group cursor-pointer transition-colors hover:bg-muted/60"
 								onclick={() => toggleSeason(season.id)}
 							>
-								<Table.Cell class="w-[40px]">
+								<Table.Cell class="w-10">
 									<Checkbox
 										checked={selectedSeasons.has(season.id)}
 										onCheckedChange={() => toggleSeasonSelection(season.id)}
 										onclick={(e) => e.stopPropagation()}
 									/>
 								</Table.Cell>
-								<Table.Cell class="min-w-[10px] font-medium">
+								<Table.Cell class="font-medium whitespace-nowrap">
 									S{String(season.number).padStart(2, '0')}
 								</Table.Cell>
-								<Table.Cell class="min-w-[10px] font-medium">
+								<Table.Cell class="font-medium whitespace-nowrap">
 									<CheckmarkX state={season.downloaded} />
 								</Table.Cell>
-								<Table.Cell class="min-w-[50px]"
-									>{getLocalizedSeasonName(season, currentLocale)}</Table.Cell
-								>
-								<Table.Cell class="max-w-[300px] truncate"
-									>{getLocalizedSeasonOverview(season, currentLocale)}</Table.Cell
-								>
-								<Table.Cell class="w-[64px] text-center">
+								<Table.Cell class="min-w-[12rem] whitespace-normal">
+									{getLocalizedSeasonName(season, currentLocale)}
+								</Table.Cell>
+								<Table.Cell class="min-w-[16rem] whitespace-normal text-muted-foreground">
+									{getLocalizedSeasonOverview(season, currentLocale)}
+								</Table.Cell>
+								<Table.Cell class="w-16 text-center">
 									<Button
 										variant="ghost"
 										size="sm"
@@ -381,32 +381,32 @@
 							{#if expandedSeasons.has(season.id)}
 								{#each season.episodes as episode (episode.id)}
 									<Table.Row class="bg-muted/30 hover:bg-muted/30">
-										<Table.Cell class="w-[40px]">
+										<Table.Cell class="w-10">
 											<Checkbox
 												checked={selectedEpisodes.has(episode.id)}
 												onCheckedChange={() => toggleEpisodeSelection(episode.id)}
 												onclick={(e) => e.stopPropagation()}
 											/>
 										</Table.Cell>
-										<Table.Cell class="min-w-[10px] font-medium">
+										<Table.Cell class="font-medium whitespace-nowrap">
 											E{String(episode.number).padStart(2, '0')}
 										</Table.Cell>
-										<Table.Cell class="min-w-[10px] font-medium">
+										<Table.Cell class="font-medium whitespace-nowrap">
 											<CheckmarkX state={episode.downloaded} />
 										</Table.Cell>
-										<Table.Cell class="min-w-[50px]"
-											>{getLocalizedEpisodeTitle(episode, currentLocale)}</Table.Cell
-										>
-										<Table.Cell colspan={2} class="truncate"
-											>{getLocalizedEpisodeOverview(episode, currentLocale)}</Table.Cell
-										>
+										<Table.Cell class="min-w-[12rem] whitespace-normal">
+											{getLocalizedEpisodeTitle(episode, currentLocale)}
+										</Table.Cell>
+										<Table.Cell colspan={2} class="whitespace-normal text-muted-foreground">
+											{getLocalizedEpisodeOverview(episode, currentLocale)}
+										</Table.Cell>
 									</Table.Row>
 								{/each}
 							{/if}
 						{/each}
 					{:else}
 						<Table.Row>
-							<Table.Cell colspan={3} class="text-center">{t('details.noSeasonData')}</Table.Cell>
+							<Table.Cell colspan={6} class="text-center">{t('details.noSeasonData')}</Table.Cell>
 						</Table.Row>
 					{/if}
 				</Table.Body>
@@ -419,7 +419,7 @@
 			<Card.Description>{t('details.showTorrentsDesc')}</Card.Description>
 		</Card.Header>
 
-		<Card.Content class="w-full overflow-x-auto">
+		<Card.Content class="w-full min-w-0">
 			<TorrentTable isShow={true} torrents={torrents.torrents} showId={show.id} />
 		</Card.Content>
 	</Card.Root>

@@ -7,7 +7,13 @@
 		<meta content="#16181d" media="(prefers-color-scheme: dark)" name="theme-color" />
 		<meta content="#f8f7f5" media="(prefers-color-scheme: light)" name="theme-color" />
 		<meta content="yes" name="mobile-web-app-capable" />
-		<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style" />
+		<!--
+			Do not set apple-mobile-web-app-status-bar-style to black-translucent:
+			iOS always renders its status-bar icons white in that mode (invisible on
+			the light theme) and current iOS leaves a viewport gap. Leaving it at the
+			default lets iOS keep the header directly below the Dynamic Island /
+			status bar and adapt the clock & battery to the page colour.
+		-->
 		<meta content="MediaManager" name="apple-mobile-web-app-title" />
 		<link href="%sveltekit.assets%/manifest.webmanifest" rel="manifest" />
 		<link href="%sveltekit.assets%/apple-touch-icon.png" rel="apple-touch-icon" />

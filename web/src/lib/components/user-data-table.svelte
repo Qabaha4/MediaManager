@@ -113,7 +113,7 @@
 <div class="mb-4 flex justify-end">
 	<Button onclick={() => (createDialogOpen = true)}>{t('userAdmin.addUser')}</Button>
 </div>
-<Table.Root>
+<Table.Root class="min-w-[44rem]">
 	<Table.Caption>{t('userAdmin.caption')}</Table.Caption>
 	<Table.Header>
 		<Table.Row>
@@ -121,25 +121,26 @@
 			<Table.Head>{t('userAdmin.verified')}</Table.Head>
 			<Table.Head>{t('userAdmin.active')}</Table.Head>
 			<Table.Head>{t('userAdmin.admin')}</Table.Head>
+			<Table.Head class="text-end">{t('common.actions')}</Table.Head>
 		</Table.Row>
 	</Table.Header>
 	<Table.Body>
 		{#each sortedUsers as user (user.id)}
 			<Table.Row>
-				<Table.Cell class="font-medium">
+				<Table.Cell class="min-w-[13rem] font-medium break-all whitespace-normal">
 					{user.email}
 				</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="whitespace-nowrap">
 					<CheckmarkX state={user.is_verified} />
 				</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="whitespace-nowrap">
 					<CheckmarkX state={user.is_active} />
 				</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="whitespace-nowrap">
 					<CheckmarkX state={user.is_superuser} />
 				</Table.Cell>
-				<Table.Cell>
-					<div class="flex gap-2">
+				<Table.Cell class="whitespace-nowrap">
+					<div class="flex justify-end gap-2">
 						<Button
 							variant="secondary"
 							onclick={() => {

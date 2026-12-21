@@ -39,7 +39,7 @@
 		<Sheet.Content
 			data-sidebar="sidebar"
 			data-mobile="true"
-			class="bg-sidebar text-sidebar-foreground h-[calc(100%-1rem)] w-[var(--sidebar-width)] rounded-2xl p-0 shadow-[0_30px_70px_-24px_oklch(0_0_0/0.7)] [&>button]:hidden"
+			class="bg-sidebar text-sidebar-foreground w-[var(--sidebar-width)] rounded-2xl p-0 shadow-[0_30px_70px_-24px_oklch(0_0_0/0.7)] [&>button]:hidden"
 			style="--sidebar-width: {SIDEBAR_WIDTH_MOBILE};"
 			{side}
 		>

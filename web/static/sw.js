@@ -1,6 +1,6 @@
 /* MediaManager service worker — offline app shell + static caching + Web Push.
    API/auth requests are never cached. Bump CACHE_VERSION to invalidate. */
-const CACHE_VERSION = 'mm-v1';
+const CACHE_VERSION = 'mm-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 

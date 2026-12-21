@@ -52,7 +52,7 @@
 	}
 </script>
 
-<Table.Root>
+<Table.Root class={isShow ? 'min-w-[56rem]' : 'min-w-[44rem]'}>
 	<Table.Caption>{t('torrents.tableCaption')}</Table.Caption>
 	<Table.Header>
 		<Table.Row>
@@ -73,7 +73,7 @@
 	<Table.Body>
 		{#each torrents as torrent (torrent.torrent_id)}
 			<Table.Row>
-				<Table.Cell class="font-medium">
+				<Table.Cell class="max-w-[24rem] min-w-[14rem] font-medium break-words whitespace-normal">
 					{#if isShow && showId}
 						<a
 							href={resolve('/dashboard/tv/[showId]', { showId })}
@@ -93,23 +93,23 @@
 					{/if}
 				</Table.Cell>
 				{#if isShow}
-					<Table.Cell>
+					<Table.Cell class="whitespace-nowrap">
 						{convertTorrentSeasonRangeToIntegerRange((torrent as RichSeasonTorrent).seasons!)}
 					</Table.Cell>
-					<Table.Cell>
+					<Table.Cell class="whitespace-nowrap">
 						{convertTorrentEpisodeRangeToIntegerRange((torrent as RichSeasonTorrent).episodes!)}
 					</Table.Cell>
 				{/if}
-				<Table.Cell>
+				<Table.Cell class="whitespace-nowrap">
 					{getTorrentStatusLabel(torrent.status)}
 				</Table.Cell>
-				<Table.Cell class="font-medium">
+				<Table.Cell class="font-medium whitespace-nowrap">
 					{getTorrentQualityLabel(torrent.quality)}
 				</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="whitespace-nowrap">
 					{torrent.file_path_suffix}
 				</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="whitespace-nowrap">
 					<CheckmarkX state={torrent.imported} />
 				</Table.Cell>
 				{#if user().is_superuser}

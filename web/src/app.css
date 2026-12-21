@@ -786,20 +786,15 @@ html[data-theme='slate'].dark {
 		scrollbar-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent) transparent;
 	}
 
-	/* Comfortable touch targets on touch devices (WCAG 2.5.8 / Apple HIG 44pt) */
+	/* Comfortable touch targets on touch devices (WCAG 2.5.8 / Apple HIG 44pt).
+	   Only text-entry controls are stretched to 44px: blanket-stretching every
+	   button also hit square controls (checkboxes, switches, icon buttons) and
+	   distorted them on iOS. */
 	@media (pointer: coarse) {
-		button,
-		[role='button'],
-		input,
+		input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
 		select,
-		textarea,
-		a[data-sidebar='menu-button'],
-		a[data-sidebar='menu-sub-button'] {
+		textarea {
 			min-height: 2.75rem;
-		}
-		input[type='checkbox'],
-		input[type='radio'] {
-			min-height: revert;
 		}
 	}
 
@@ -843,6 +838,29 @@ html[data-theme='slate'].dark {
 	@media (max-width: 767px) {
 		.page-shell {
 			padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+		}
+	}
+
+	/* Top header: stays below the iOS status bar / Dynamic Island even when a
+	   web view reports a top safe-area inset, and keeps clear of the island
+	   when the phone is rotated to landscape. */
+	.app-header {
+		padding-top: env(safe-area-inset-top, 0px);
+		padding-left: max(1rem, env(safe-area-inset-left, 0px));
+		padding-right: max(1rem, env(safe-area-inset-right, 0px));
+		height: calc(3.5rem + env(safe-area-inset-top, 0px));
+	}
+	@media (min-width: 640px) {
+		.app-header {
+			padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+			padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+			height: calc(4rem + env(safe-area-inset-top, 0px));
+		}
+	}
+	@media (min-width: 1024px) {
+		.app-header {
+			padding-left: max(2rem, env(safe-area-inset-left, 0px));
+			padding-right: max(2rem, env(safe-area-inset-right, 0px));
 		}
 	}
 

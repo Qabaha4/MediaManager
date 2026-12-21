@@ -14,7 +14,7 @@
 <th
 	bind:this={ref}
 	class={cn(
-		'h-11 px-3 text-start align-middle text-xs font-semibold tracking-tight text-muted-foreground [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]',
+		'h-10 px-2.5 text-start align-middle text-xs font-semibold tracking-tight whitespace-nowrap text-muted-foreground sm:h-11 sm:px-3 [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]',
 		className
 	)}
 	{...restProps}

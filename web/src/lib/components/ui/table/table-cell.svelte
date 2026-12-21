@@ -14,7 +14,7 @@
 <td
 	bind:this={ref}
 	class={cn(
-		'p-3 align-middle [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]',
+		'p-2.5 align-middle sm:p-3 [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]',
 		className
 	)}
 	{...restProps}

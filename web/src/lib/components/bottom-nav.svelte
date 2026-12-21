@@ -37,7 +37,7 @@
 
 <nav
 	aria-label={t('nav.mobileNavigation')}
-	class="fixed inset-x-3 bottom-0 z-40 pb-[max(0.65rem,env(safe-area-inset-bottom))] md:hidden"
+	class="fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-0 left-[max(0.75rem,env(safe-area-inset-left))] z-40 pb-[max(0.65rem,env(safe-area-inset-bottom))] md:hidden"
 >
 	<div
 		class="grid grid-cols-5 gap-1 rounded-[1.35rem] border border-border/70 bg-card p-1.5 shadow-[0_24px_50px_-20px_oklch(0_0_0/0.65),inset_0_1px_0_oklch(1_0_0/0.06)]"

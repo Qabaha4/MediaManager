@@ -184,25 +184,25 @@
 				})}
 			</Card.Description>
 		</Card.Header>
-		<Card.Content class="w-full overflow-x-auto">
-			<Table.Root class="w-full">
+		<Card.Content class="w-full min-w-0">
+			<Table.Root class="min-w-[40rem]">
 				<Table.Header>
 					<Table.Row>
-						<Table.Head class="w-[80px]">{t('details.episodeOne')}</Table.Head>
-						<Table.Head class="w-[200px]">{t('details.title')}</Table.Head>
-						<Table.Head>{t('common.overview')}</Table.Head>
+						<Table.Head class="w-20">{t('details.episodeOne')}</Table.Head>
+						<Table.Head class="w-52">{t('details.title')}</Table.Head>
+						<Table.Head class="min-w-[16rem]">{t('common.overview')}</Table.Head>
 					</Table.Row>
 				</Table.Header>
 				<Table.Body>
 					{#each season.episodes as episode (episode.id)}
 						<Table.Row>
-							<Table.Cell class="telemetry w-[80px] font-medium text-primary">
+							<Table.Cell class="telemetry w-20 font-medium whitespace-nowrap text-primary">
 								E{String(episode.number).padStart(2, '0')}
 							</Table.Cell>
-							<Table.Cell class="min-w-[120px] font-medium"
+							<Table.Cell class="min-w-[12rem] font-medium whitespace-normal"
 								>{getLocalizedEpisodeTitle(episode, currentLocale)}</Table.Cell
 							>
-							<Table.Cell class="max-w-md text-muted-foreground">
+							<Table.Cell class="min-w-[16rem] whitespace-normal text-muted-foreground">
 								<p class="line-clamp-2 text-sm">
 									{getLocalizedEpisodeOverview(episode, currentLocale)}
 								</p>
@@ -227,8 +227,8 @@
 				{t('details.downloadedVersionsDesc')}
 			</Card.Description>
 		</Card.Header>
-		<Card.Content>
-			<Table.Root>
+		<Card.Content class="min-w-0">
+			<Table.Root class="min-w-[36rem]">
 				<Table.Header>
 					<Table.Row>
 						<Table.Head>{t('details.episodeOne')}</Table.Head>
@@ -240,16 +240,16 @@
 				<Table.Body>
 					{#each episodeFiles as file (file)}
 						<Table.Row>
-							<Table.Cell class="telemetry w-[80px] font-medium">
+							<Table.Cell class="telemetry w-20 font-medium whitespace-nowrap">
 								{episodeById[file.episode_id] ?? 'E??'}
 							</Table.Cell>
-							<Table.Cell class="w-[80px]">
+							<Table.Cell class="w-24 whitespace-nowrap">
 								{getTorrentQualityLabel(file.quality)}
 							</Table.Cell>
-							<Table.Cell class="w-[120px]">
+							<Table.Cell class="min-w-[10rem] whitespace-nowrap">
 								{file.file_path_suffix}
 							</Table.Cell>
-							<Table.Cell class="w-[60px] font-medium">
+							<Table.Cell class="w-16 font-medium whitespace-nowrap">
 								<CheckmarkX state={file.downloaded} />
 							</Table.Cell>
 						</Table.Row>

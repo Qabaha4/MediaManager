@@ -179,8 +179,8 @@
 				{t('details.movieFilesDesc')}
 			</Card.Description>
 		</Card.Header>
-		<Card.Content>
-			<Table.Root>
+		<Card.Content class="min-w-0">
+			<Table.Root class="min-w-[28rem]">
 				<Table.Caption>{t('details.movieFilesCaption')}</Table.Caption>
 				<Table.Header>
 					<Table.Row>
@@ -192,13 +192,13 @@
 				<Table.Body>
 					{#each movieFiles as file (file)}
 						<Table.Row>
-							<Table.Cell class="w-[50px]">
+							<Table.Cell class="w-24 whitespace-nowrap">
 								{getTorrentQualityLabel(file.quality)}
 							</Table.Cell>
-							<Table.Cell class="w-[100px]">
+							<Table.Cell class="min-w-[10rem] whitespace-nowrap">
 								{file.file_path_suffix}
 							</Table.Cell>
-							<Table.Cell class="w-[10px] font-medium">
+							<Table.Cell class="w-16 font-medium whitespace-nowrap">
 								<CheckmarkX state={file.imported} />
 							</Table.Cell>
 						</Table.Row>
