@@ -1580,3 +1580,178 @@ html {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+   Toast notifications — glass popover cards from the "Screening Room" system.
+   Each variant gets a tinted icon chip (brand by default) and a subtle accent
+   glow, replacing the stock sonner pill styling.
+--------------------------------------------------------------------------- */
+[data-sonner-toaster].mm-toaster {
+	font-family: var(--font-sans);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] {
+	--toast-accent: var(--brand);
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding-block: 0.8rem;
+	padding-inline: 0.85rem 2.3rem;
+	border-radius: calc(var(--radius) + 0.25rem);
+	border: 1px solid color-mix(in oklch, var(--toast-accent) 26%, var(--border));
+	color: var(--popover-foreground);
+	font-family: var(--font-sans);
+	font-size: 0.875rem;
+	background:
+		radial-gradient(
+			130% 150% at 100% 0%,
+			color-mix(in oklch, var(--toast-accent) 14%, transparent),
+			transparent 58%
+		),
+		color-mix(in oklch, var(--popover) 88%, transparent);
+	box-shadow:
+		inset 0 1px 0 color-mix(in oklch, white 6%, transparent),
+		0 20px 44px -22px color-mix(in oklch, black 62%, transparent),
+		0 6px 16px -12px color-mix(in oklch, black 45%, transparent);
+	-webkit-backdrop-filter: blur(18px) saturate(1.2);
+	backdrop-filter: blur(18px) saturate(1.2);
+	transition:
+		transform 400ms,
+		opacity 400ms,
+		height 400ms,
+		box-shadow 200ms,
+		border-color 200ms,
+		background-color 200ms;
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'][data-type='success'] {
+	--toast-accent: var(--success);
+}
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'][data-type='error'] {
+	--toast-accent: var(--destructive);
+}
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'][data-type='warning'] {
+	--toast-accent: var(--warning);
+}
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'][data-type='info'] {
+	--toast-accent: var(--info);
+}
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'][data-type='loading'] {
+	--toast-accent: var(--brand);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-icon] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 2rem;
+	height: 2rem;
+	margin: 0;
+	border-radius: calc(var(--radius) - 0.05rem);
+	color: var(--toast-accent);
+	background: color-mix(in oklch, var(--toast-accent) 15%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--toast-accent) 32%, transparent);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-icon] svg {
+	width: 1.05rem;
+	height: 1.05rem;
+	margin: 0;
+}
+
+[data-sonner-toaster].mm-toaster
+	[data-sonner-toast][data-styled='true']
+	[data-icon]
+	.sonner-loader {
+	position: static;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transform: none;
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-content] {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.15rem;
+	min-width: 0;
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-title] {
+	font-family: var(--font-sans);
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: -0.01em;
+	color: var(--popover-foreground);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-description] {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.45;
+	color: var(--muted-foreground);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-button] {
+	display: inline-flex;
+	align-items: center;
+	height: 1.85rem;
+	padding-inline: 0.7rem;
+	border-radius: calc(var(--radius) - 0.25rem);
+	font-family: var(--font-sans);
+	font-size: 0.75rem;
+	font-weight: 600;
+	background: var(--primary);
+	color: var(--primary-foreground);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-cancel] {
+	background: color-mix(in oklch, var(--muted) 85%, transparent);
+	color: var(--muted-foreground);
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
+	position: absolute;
+	top: 0.45rem;
+	left: auto;
+	right: auto;
+	inset-inline-end: 0.45rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.35rem;
+	height: 1.35rem;
+	padding: 0;
+	border-radius: 999px;
+	border: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
+	background: color-mix(in oklch, var(--card) 65%, transparent);
+	color: var(--muted-foreground);
+	transform: none;
+	opacity: 0.72;
+	transition:
+		opacity 160ms ease,
+		background-color 160ms ease,
+		color 160ms ease,
+		border-color 160ms ease;
+}
+
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true']:hover [data-close-button],
+[data-sonner-toaster].mm-toaster [data-sonner-toast][data-styled='true'] [data-close-button]:hover,
+[data-sonner-toaster].mm-toaster
+	[data-sonner-toast][data-styled='true']
+	[data-close-button]:focus-visible {
+	opacity: 1;
+	background: var(--secondary);
+	color: var(--foreground);
+	border-color: var(--border);
+}
+
+[data-sonner-toaster].mm-toaster
+	[data-sonner-toast][data-styled='true']
+	[data-close-button]:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 2px color-mix(in oklch, var(--brand) 45%, transparent);
+}
