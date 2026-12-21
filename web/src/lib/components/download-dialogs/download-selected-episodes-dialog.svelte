@@ -5,11 +5,12 @@
 	import * as Table from '$lib/components/ui/table';
 	import { Badge } from '$lib/components/ui/badge';
 	import client from '$lib/api';
-	import type { IndexerQueryResult, Show } from '$lib/api/api';
+	import type { Show } from '$lib/api/api';
 	import SelectFilePathSuffixDialog from '$lib/components/download-dialogs/select-file-path-suffix-dialog.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import TorrentTable from '$lib/components/download-dialogs/torrent-table.svelte';
 	import DownloadDialogWrapper from '$lib/components/download-dialogs/download-dialog-wrapper.svelte';
+	import { TorrentSearch } from '$lib/components/download-dialogs/torrent-search.svelte';
 
 	let {
 		show,
@@ -22,9 +23,9 @@
 	} = $props();
 
 	let dialogueState = $state(false);
-	let torrentsPromise = $state<Promise<IndexerQueryResult[]>>();
+	const torrentSearch = new TorrentSearch();
 	let torrentsError: string | null = $state(null);
-	let isLoading: boolean = $state(false);
+	let isLoading: boolean = $derived(torrentSearch.status === 'searching');
 	let filePathSuffix: string = $state('');
 
 	const tableColumnHeadings = [
@@ -63,39 +64,35 @@
 			return;
 		}
 
-		isLoading = true;
 		torrentsError = null;
 
-		torrentsPromise = Promise.all(
-			selectedEpisodeNumbers.map((ep) =>
-				client
-					.GET('/api/v1/tv/torrents', {
-						params: {
-							query: {
-								show_id: show.id!,
-								season_number: ep.seasonNumber,
-								episode_number: ep.episodeNumber
+		const completed = await torrentSearch.collect(() =>
+			Promise.all(
+				selectedEpisodeNumbers.map((ep) =>
+					client
+						.GET('/api/v1/tv/torrents', {
+							params: {
+								query: {
+									show_id: show.id!,
+									season_number: ep.seasonNumber,
+									episode_number: ep.episodeNumber
+								}
 							}
-						}
-					})
-					.then((r) => r?.data ?? [])
-			)
-		)
-			.then((results) => results.flat())
-			.then((allTorrents) =>
-				allTorrents.filter((torrent) =>
-					torrentMatchesSelectedEpisodes(torrent.title, selectedEpisodeNumbers)
+						})
+						.then((r) => r?.data ?? [])
 				)
 			)
-			.finally(() => (isLoading = false));
+				.then((results) => results.flat())
+				.then((allTorrents) =>
+					allTorrents.filter((torrent) =>
+						torrentMatchesSelectedEpisodes(torrent.title, selectedEpisodeNumbers)
+					)
+				)
+		);
 
-		try {
-			await torrentsPromise;
-		} catch (error: unknown) {
-			console.error(error);
-			const message = error instanceof Error ? error.message : '';
-			torrentsError = message || t('dialogs.searchFailed');
-			toast.error(torrentsError ?? t('dialogs.searchFailed'));
+		if (!completed) {
+			const message = torrentSearch.error || t('dialogs.searchFailed');
+			toast.error(message);
 		}
 	}
 
@@ -157,7 +154,13 @@
 		</div>
 	{/if}
 
-	<TorrentTable {torrentsPromise} columns={tableColumnHeadings}>
+	<TorrentTable
+		results={torrentSearch.results}
+		status={torrentSearch.status}
+		error={torrentSearch.error}
+		searchToken={torrentSearch.searchToken}
+		columns={tableColumnHeadings}
+	>
 		{#snippet rowSnippet(torrent)}
 			<Table.Cell>{torrent.title}</Table.Cell>
 			<Table.Cell>

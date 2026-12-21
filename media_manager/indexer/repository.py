@@ -24,14 +24,26 @@ class IndexerRepository:
             await self.db.get(IndexerQueryResult, result_id)
         )
 
+    async def save_results(
+        self, results: list[IndexerQueryResultSchema]
+    ) -> list[IndexerQueryResultSchema]:
+        if not results:
+            return results
+
+        rows = []
+        for result in results:
+            result_data = result.model_dump()
+            result_data["download_url"] = str(
+                result.download_url
+            )  # this is the needful, because sqlalchemy is too dumb to handle the HttpUrl type
+            rows.append(IndexerQueryResult(**result_data))
+
+        self.db.add_all(rows)
+        await self.db.commit()
+        return results
+
     async def save_result(
         self, result: IndexerQueryResultSchema
     ) -> IndexerQueryResultSchema:
-        result_data = result.model_dump()
-        result_data["download_url"] = str(
-            result.download_url
-        )  # this is the needful, because sqlalchemy is too dumb to handle the HttpUrl type
-
-        self.db.add(IndexerQueryResult(**result_data))
-        await self.db.commit()
+        await self.save_results([result])
         return result

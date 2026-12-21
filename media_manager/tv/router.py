@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 
 from media_manager.auth.users import current_active_user, current_superuser
 from media_manager.config import LibraryItem, MediaManagerConfig
@@ -9,6 +10,7 @@ from media_manager.indexer.schemas import (
     IndexerQueryResult,
     IndexerQueryResultId,
 )
+from media_manager.indexer.streaming import stream_indexer_results
 from media_manager.metadataProvider.dependencies import metadata_provider_dep
 from media_manager.metadataProvider.schemas import MetaDataProviderSearchResult
 from media_manager.schemas import MediaImportSuggestion
@@ -342,6 +344,29 @@ async def get_torrents_for_a_season(
         season_number=season_number,
         show_id=show_id,
         search_query_override=search_query_override,
+    )
+
+
+@router.get(
+    "/torrents/stream",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(current_superuser)],
+)
+async def stream_torrents_for_a_season(
+    tv_service: tv_service_dep,
+    show_id: ShowId,
+    season_number: int = 1,
+    search_query_override: str | None = None,
+) -> StreamingResponse:
+    """
+    Stream torrent search results for a specific season as NDJSON batches.
+    """
+    return stream_indexer_results(
+        tv_service.stream_available_torrents_for_a_season(
+            season_number=season_number,
+            show_id=show_id,
+            search_query_override=search_query_override,
+        )
     )
 
 

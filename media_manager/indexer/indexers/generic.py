@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 
 from media_manager.indexer.schemas import IndexerQueryResult
 from media_manager.movies.schemas import Movie
@@ -46,3 +47,30 @@ class GenericIndexer(ABC):
         :return: A list of IndexerQueryResult objects representing the search results.
         """
         raise NotImplementedError()
+
+    def search_stream(
+        self, query: str, is_tv: bool
+    ) -> Iterator[list[IndexerQueryResult]]:
+        """
+        Yield search results in batches as they become available.
+
+        Indexers that can report results incrementally should override this;
+        the default waits for the regular search and yields one batch.
+        """
+        yield self.search(query=query, is_tv=is_tv)
+
+    def search_season_stream(
+        self, query: str, show: Show, season_number: int
+    ) -> Iterator[list[IndexerQueryResult]]:
+        """
+        Yield season search results in batches as they become available.
+        """
+        yield self.search_season(query=query, show=show, season_number=season_number)
+
+    def search_movie_stream(
+        self, query: str, movie: Movie
+    ) -> Iterator[list[IndexerQueryResult]]:
+        """
+        Yield movie search results in batches as they become available.
+        """
+        yield self.search_movie(query=query, movie=movie)

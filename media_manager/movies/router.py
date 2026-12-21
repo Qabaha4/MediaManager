@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 
 from media_manager.auth.users import current_active_user, current_superuser
 from media_manager.config import LibraryItem, MediaManagerConfig
@@ -9,6 +10,7 @@ from media_manager.indexer.schemas import (
     IndexerQueryResult,
     IndexerQueryResultId,
 )
+from media_manager.indexer.streaming import stream_indexer_results
 from media_manager.metadataProvider.dependencies import metadata_provider_dep
 from media_manager.metadataProvider.schemas import MetaDataProviderSearchResult
 from media_manager.movies.dependencies import (
@@ -298,6 +300,25 @@ async def search_for_torrents_for_movie(
     """
     return await movie_service.get_all_available_torrents_for_movie(
         movie=movie, search_query_override=search_query_override
+    )
+
+
+@router.get(
+    "/{movie_id}/torrents/stream",
+    dependencies=[Depends(current_active_user)],
+)
+async def stream_torrents_for_movie(
+    movie_service: movie_service_dep,
+    movie: movie_dep,
+    search_query_override: str | None = None,
+) -> StreamingResponse:
+    """
+    Stream torrent search results for a specific movie as NDJSON batches.
+    """
+    return stream_indexer_results(
+        movie_service.stream_available_torrents_for_movie(
+            movie=movie, search_query_override=search_query_override
+        )
     )
 
 

@@ -1,5 +1,6 @@
 import asyncio
 import shutil
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 from sqlalchemy.exc import IntegrityError
@@ -137,6 +138,37 @@ class TvService(BaseMediaService[Show, Show]):
             result.append(episode_file)
         return result
 
+    async def stream_available_torrents_for_a_season(
+        self,
+        season_number: int,
+        show_id: ShowId,
+        search_query_override: str | None = None,
+    ) -> AsyncIterator[list[IndexerQueryResult]]:
+        """
+        Stream available torrents for a given season in batches as they arrive.
+        """
+        if search_query_override:
+            async for batch in self.indexer_service.search_stream(
+                query=search_query_override, is_tv=True
+            ):
+                if batch:
+                    yield batch
+            return
+
+        show = await self.tv_repository.get_show_by_id(show_id=show_id)
+
+        async for batch in self.indexer_service.search_season_stream(
+            show=show, season_number=season_number
+        ):
+            results = [torrent for torrent in batch if season_number in torrent.season]
+            if not results:
+                continue
+            evaluated = evaluate_indexer_query_results(
+                is_tv=True, query_results=results, media=show
+            )
+            if evaluated:
+                yield evaluated
+
     async def get_all_available_torrents_for_a_season(
         self,
         season_number: int,
@@ -151,23 +183,14 @@ class TvService(BaseMediaService[Show, Show]):
         :param search_query_override: Optional override for the search query.
         :return: A list of indexer query results.
         """
-
-        if search_query_override:
-            return await self.indexer_service.search(
-                query=search_query_override, is_tv=True
-            )
-
-        show = await self.tv_repository.get_show_by_id(show_id=show_id)
-
-        torrents = await self.indexer_service.search_season(
-            show=show, season_number=season_number
-        )
-
-        results = [torrent for torrent in torrents if season_number in torrent.season]
-
-        return evaluate_indexer_query_results(
-            is_tv=True, query_results=results, media=show
-        )
+        results: list[IndexerQueryResult] = []
+        async for batch in self.stream_available_torrents_for_a_season(
+            season_number=season_number,
+            show_id=show_id,
+            search_query_override=search_query_override,
+        ):
+            results.extend(batch)
+        return results
 
     async def get_public_show_by_id(self, show: Show) -> PublicShow:
         """

@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import shutil
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 from sqlalchemy.exc import IntegrityError
@@ -115,6 +116,27 @@ class MovieService(BaseMediaService[Movie, Movie]):
             result.append(movie_file)
         return result
 
+    async def stream_available_torrents_for_movie(
+        self, movie: Movie, search_query_override: str | None = None
+    ) -> AsyncIterator[list[IndexerQueryResult]]:
+        """
+        Stream available torrents for a given movie in batches as they arrive.
+        """
+        if search_query_override:
+            async for batch in self.indexer_service.search_stream(
+                query=search_query_override, is_tv=False
+            ):
+                if batch:
+                    yield batch
+            return
+
+        async for batch in self.indexer_service.search_movie_stream(movie=movie):
+            evaluated = evaluate_indexer_query_results(
+                is_tv=False, query_results=batch, media=movie
+            )
+            if evaluated:
+                yield evaluated
+
     async def get_all_available_torrents_for_movie(
         self, movie: Movie, search_query_override: str | None = None
     ) -> list[IndexerQueryResult]:
@@ -125,16 +147,12 @@ class MovieService(BaseMediaService[Movie, Movie]):
         :param search_query_override: Optional override for the search query.
         :return: A list of indexer query results.
         """
-        if search_query_override:
-            return await self.indexer_service.search(
-                query=search_query_override, is_tv=False
-            )
-
-        torrents = await self.indexer_service.search_movie(movie=movie)
-
-        return evaluate_indexer_query_results(
-            is_tv=False, query_results=torrents, media=movie
-        )
+        results: list[IndexerQueryResult] = []
+        async for batch in self.stream_available_torrents_for_movie(
+            movie=movie, search_query_override=search_query_override
+        ):
+            results.extend(batch)
+        return results
 
     async def get_public_movie_by_id(self, movie: Movie) -> PublicMovie:
         """

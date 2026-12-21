@@ -7,12 +7,16 @@
 	import * as Table from '$lib/components/ui/table';
 	import { Badge } from '$lib/components/ui/badge';
 	import client from '$lib/api';
-	import type { IndexerQueryResult, Show } from '$lib/api/api';
+	import type { Show } from '$lib/api/api';
 	import SelectFilePathSuffixDialog from '$lib/components/download-dialogs/select-file-path-suffix-dialog.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import TorrentTable from '$lib/components/download-dialogs/torrent-table.svelte';
 	import DownloadDialogWrapper from '$lib/components/download-dialogs/download-dialog-wrapper.svelte';
 	import { getFullyQualifiedMediaName } from '$lib/utils';
+	import {
+		TorrentSearch,
+		SEARCH_DEBOUNCE_MS
+	} from '$lib/components/download-dialogs/torrent-search.svelte';
 
 	let { show }: { show: Show } = $props();
 
@@ -21,9 +25,38 @@
 	let queryOverride: string = $state('');
 	let filePathSuffix: string = $state('');
 
-	let torrentsPromise = $state<Promise<IndexerQueryResult[] | undefined>>();
-	let torrentsData: IndexerQueryResult[] | null = $state(null);
-	let isLoading: boolean = $state(false);
+	const torrentSearch = new TorrentSearch();
+	let isLoading: boolean = $derived(torrentSearch.status === 'searching');
+	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function clearDebounce() {
+		if (debounceTimer !== undefined) {
+			clearTimeout(debounceTimer);
+			debounceTimer = undefined;
+		}
+	}
+
+	$effect(() => {
+		const query = queryOverride;
+		if (!dialogueState) return;
+		clearDebounce();
+		if (!query.trim()) {
+			torrentSearch.reset();
+			return;
+		}
+		torrentSearch.cancel();
+		debounceTimer = setTimeout(() => {
+			void search({ silent: true });
+		}, SEARCH_DEBOUNCE_MS);
+		return clearDebounce;
+	});
+
+	$effect(() => {
+		if (!dialogueState) {
+			clearDebounce();
+			torrentSearch.cancel();
+		}
+	});
 
 	const tableColumnHeadings = [
 		{ name: t('columns.size'), id: 'size' },
@@ -69,36 +102,25 @@
 		await invalidateAll();
 	}
 
-	async function search() {
-		if (!queryOverride || queryOverride.trim() === '') {
-			toast.error(t('dialogs.enterCustomQuery'));
+	async function search(options: { silent?: boolean } = {}) {
+		clearDebounce();
+		const query = queryOverride.trim();
+		if (!query) {
+			if (!options.silent) toast.error(t('dialogs.enterCustomQuery'));
 			return;
 		}
 
-		isLoading = true;
 		torrentsError = null;
-		torrentsData = null;
+		const completed = await torrentSearch.stream('/api/v1/tv/torrents/stream', {
+			show_id: show.id!,
+			search_query_override: query
+		});
 
-		torrentsPromise = client
-			.GET('/api/v1/tv/torrents', {
-				params: {
-					query: {
-						show_id: show.id!,
-						search_query_override: queryOverride
-					}
-				}
-			})
-			.then((data) => data?.data)
-			.finally(() => (isLoading = false));
-
-		toast.info(t('dialogs.searchingTorrents'));
-
-		torrentsData = (await torrentsPromise) ?? null;
-
-		if (!torrentsData || torrentsData.length === 0) {
+		if (!completed || options.silent) return;
+		if (torrentSearch.results.length === 0) {
 			toast.info(t('dialogs.noTorrentsFound'));
 		} else {
-			toast.success(t('dialogs.foundTorrents', { count: torrentsData.length }));
+			toast.success(t('dialogs.foundTorrents', { count: torrentSearch.results.length }));
 		}
 	}
 	import { t } from '$lib/i18n.svelte';
@@ -120,7 +142,9 @@
 				type="text"
 				placeholder={`e.g. ${getFullyQualifiedMediaName(show)} S01 1080p BluRay`}
 			/>
-			<Button disabled={isLoading} class="w-fit" onclick={search}>{t('dialogs.search')}</Button>
+			<Button disabled={isLoading} class="w-fit" onclick={() => search()}
+				>{t('dialogs.search')}</Button
+			>
 		</div>
 
 		<p class="text-sm text-muted-foreground">
@@ -134,7 +158,13 @@
 		</div>
 	{/if}
 
-	<TorrentTable {torrentsPromise} columns={tableColumnHeadings}>
+	<TorrentTable
+		results={torrentSearch.results}
+		status={torrentSearch.status}
+		error={torrentSearch.error}
+		searchToken={torrentSearch.searchToken}
+		columns={tableColumnHeadings}
+	>
 		{#snippet rowSnippet(torrent)}
 			<Table.Cell class="font-medium">{torrent.title}</Table.Cell>
 			<Table.Cell>{(torrent.size / 1024 / 1024 / 1024).toFixed(2)}GB</Table.Cell>

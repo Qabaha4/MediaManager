@@ -1,20 +1,39 @@
 <script lang="ts">
 	import { ArrowDown, ArrowUp, LoaderCircle } from 'lucide-svelte';
 	import * as Table from '$lib/components/ui/table';
+	import { Button } from '$lib/components/ui/button';
 	import { type Snippet } from 'svelte';
 	import type { IndexerQueryResult } from '$lib/api/api';
+	import type { TorrentSearchStatus } from '$lib/components/download-dialogs/torrent-search.svelte';
 
 	let {
-		torrentsPromise,
+		results = [],
+		status = 'idle',
+		error = null,
+		searchToken = 0,
 		columns,
-		rowSnippet
+		rowSnippet,
+		pageSize = 50
 	}: {
-		torrentsPromise: Promise<IndexerQueryResult[] | null | undefined> | undefined;
+		results?: IndexerQueryResult[] | null;
+		status?: TorrentSearchStatus;
+		error?: string | null;
+		searchToken?: number;
 		columns: { name: string; id: string }[];
 		rowSnippet: Snippet<[IndexerQueryResult]>;
+		pageSize?: number;
 	} = $props();
 
 	let sortBy = $state({ col: 'score', ascending: false });
+	let visibleCount = $state(50);
+	let lastSearchToken = $state(-1);
+
+	$effect(() => {
+		if (searchToken !== lastSearchToken) {
+			lastSearchToken = searchToken;
+			visibleCount = pageSize;
+		}
+	});
 
 	function getSortedColumnState(column: string | undefined): boolean | null {
 		if (sortBy.col !== column) return null;
@@ -48,68 +67,113 @@
 			return comparison * modifier;
 		});
 	}
+
+	let data = $derived(results ?? []);
+	let sortedData = $derived(data.length > 0 ? sort(data, sortBy.col, sortBy.ascending) : []);
+	let visibleData = $derived(sortedData.slice(0, visibleCount));
+	let remainingCount = $derived(Math.max(0, sortedData.length - visibleCount));
+	let hasResults = $derived(data.length > 0);
+
 	import { t } from '$lib/i18n.svelte';
 </script>
 
 <div class="mt-4 w-full min-w-0 items-center">
-	{#await torrentsPromise}
-		<div class="flex w-full max-w-sm items-center space-x-2">
-			<LoaderCircle class="animate-spin" />
-			<p>{t('dialogs.loadingTorrents')}</p>
+	{#if status === 'searching'}
+		<h3 class="mb-2 flex flex-wrap items-center gap-2 text-lg font-semibold">
+			<LoaderCircle class="size-4 shrink-0 animate-spin" />
+			{t('dialogs.searchingProgress', { count: data.length })}
+		</h3>
+	{:else if status === 'done'}
+		<h3 class="mb-2 text-lg font-semibold">
+			{t('dialogs.foundTorrentsTitle')}
+			{data.length}
+		</h3>
+	{/if}
+	{#if status === 'error' && error}
+		<div class="mb-2 w-full text-sm text-destructive">
+			{t('dialogs.errorOccurred', { error })}
 		</div>
-	{:then data}
-		<h3 class="mb-2 text-lg font-semibold">{t('dialogs.foundTorrentsTitle')}</h3>
-		<div
-			class="max-h-[min(60vh,34rem)] w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-md border p-2"
+	{/if}
+	<div
+		class="max-h-[min(60vh,34rem)] w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-md border p-2"
+	>
+		<Table.Root
+			class="{columns.length >= 8
+				? 'min-w-[64rem]'
+				: 'min-w-[52rem]'} [&_td:first-child]:min-w-[14rem] [&_td:first-child]:whitespace-normal [&_td:not(:first-child)]:whitespace-nowrap"
 		>
-			<Table.Root>
-				<Table.Header>
+			<Table.Header>
+				<Table.Row>
+					<Table.Head>{t('columns.title')}</Table.Head>
+					{#each columns as column (column.id)}
+						<Table.Head onclick={() => toggleSort(column.id)} class="cursor-pointer">
+							<div class="inline-flex items-center gap-1">
+								{column.name}
+								{#if getSortedColumnState(column.id) === true}
+									<ArrowUp class="size-3.5 shrink-0" />
+								{:else if getSortedColumnState(column.id) === false}
+									<ArrowDown class="size-3.5 shrink-0" />
+								{:else}
+									<!-- Preserve layout (column width) when no sort is applied -->
+									<ArrowUp class="invisible size-3.5 shrink-0"></ArrowUp>
+								{/if}
+							</div>
+						</Table.Head>
+					{/each}
+					<Table.Head class="text-end">{t('common.actions')}</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body>
+				{#if hasResults}
+					{#each visibleData as torrent (torrent.id)}
+						<Table.Row>
+							{@render rowSnippet(torrent)}
+						</Table.Row>
+					{/each}
+				{:else if status === 'searching'}
 					<Table.Row>
-						<Table.Head>{t('columns.title')}</Table.Head>
-						{#each columns as column (column.id)}
-							<Table.Head onclick={() => toggleSort(column.id)} class="cursor-pointer">
-								<div class="inline-flex items-center">
-									{column.name}
-									{#if getSortedColumnState(column.id) === true}
-										<ArrowUp />
-									{:else if getSortedColumnState(column.id) === false}
-										<ArrowDown />
-									{:else}
-										<!-- Preserve layout (column width) when no sort is applied -->
-										<ArrowUp class="invisible"></ArrowUp>
-									{/if}
-								</div>
-							</Table.Head>
-						{/each}
-						<Table.Head class="text-end">{t('common.actions')}</Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#if data}
-						{@const sortedData = sort(data, sortBy.col, sortBy.ascending)}
-						{#each sortedData as torrent (torrent.id)}
-							<Table.Row>
-								{@render rowSnippet(torrent)}
-							</Table.Row>
-						{:else}
-							<Table.Cell colspan={columns.length + 2}>
-								<div class="w-full text-center font-light">{t('dialogs.noTorrents')}</div>
-							</Table.Cell>
-						{/each}
-					{:else}
 						<Table.Cell colspan={columns.length + 2}>
-							<div class="w-full text-center font-light">
+							<div
+								class="flex w-full items-center justify-center gap-2 font-light whitespace-normal"
+							>
+								<LoaderCircle class="size-4 shrink-0 animate-spin" />
+								{t('dialogs.loadingTorrents')}
+							</div>
+						</Table.Cell>
+					</Table.Row>
+				{:else if status === 'error'}
+					<Table.Row>
+						<Table.Cell colspan={columns.length + 2}>
+							<div class="w-full text-center whitespace-normal text-destructive">
+								{t('dialogs.failedLoadTorrents')}
+							</div>
+						</Table.Cell>
+					</Table.Row>
+				{:else if status === 'done'}
+					<Table.Row>
+						<Table.Cell colspan={columns.length + 2}>
+							<div class="w-full text-center font-light whitespace-normal">
+								{t('dialogs.noTorrents')}
+							</div>
+						</Table.Cell>
+					</Table.Row>
+				{:else}
+					<Table.Row>
+						<Table.Cell colspan={columns.length + 2}>
+							<div class="w-full text-center font-light whitespace-normal">
 								{t('dialogs.startSearchHint')}
 							</div>
 						</Table.Cell>
-					{/if}
-				</Table.Body>
-			</Table.Root>
+					</Table.Row>
+				{/if}
+			</Table.Body>
+		</Table.Root>
+	</div>
+	{#if remainingCount > 0}
+		<div class="mt-3 flex justify-center">
+			<Button variant="outline" size="sm" onclick={() => (visibleCount += pageSize)}>
+				{t('dialogs.loadMore', { count: remainingCount })}
+			</Button>
 		</div>
-	{:catch error}
-		<div class="w-full text-center text-destructive">{t('dialogs.failedLoadTorrents')}</div>
-		<div class="w-full text-center text-destructive">
-			{t('dialogs.errorLabel', { error: error.message })}
-		</div>
-	{/await}
+	{/if}
 </div>
